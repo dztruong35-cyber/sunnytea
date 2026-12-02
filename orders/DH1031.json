@@ -1,0 +1,80 @@
+{
+  "id": "DH1031",
+  "userId": "u_1795367904988",
+  "customerName": "Nguyen Nhut Truong",
+  "customerPhone": "0939893304",
+  "customerDob": "2007-11-11",
+  "receiveType": "delivery",
+  "address": "long dinh",
+  "paymentMethod": "cod",
+  "transferMemo": "",
+  "paymentStatus": "unpaid",
+  "status": "pending",
+  "createdAt": "2026-12-02T17:44:35.911Z",
+  "receiptImage": "",
+  "items": [
+    {
+      "productId": "p6",
+      "name": "Combo Trà Sữa + Bánh Tráng Trộn",
+      "category": "Trà sữa",
+      "size": "Size M (Chuẩn)",
+      "toppings": [],
+      "note": "",
+      "qty": 567,
+      "unitPrice": 59000
+    },
+    {
+      "productId": "p1",
+      "name": "Trà Sữa Trân Châu Đường Đen Kem Cheese",
+      "category": "Trà sữa",
+      "size": "Size M (Chuẩn)",
+      "toppings": [],
+      "note": "",
+      "qty": 52,
+      "unitPrice": 35000
+    },
+    {
+      "productId": "p2",
+      "name": "Bánh Tráng Trộn Sài Gòn Full Topping",
+      "category": "Bánh tráng",
+      "size": "Phần thường",
+      "toppings": [],
+      "note": "",
+      "qty": 63,
+      "unitPrice": 30000
+    },
+    {
+      "productId": "p3",
+      "name": "Mì Cay Hải Sản Bò Mỹ 7 Cấp Độ",
+      "category": "Mì cay & Mì trộn",
+      "size": "Phần thường",
+      "toppings": [],
+      "note": "",
+      "qty": 73,
+      "unitPrice": 55000
+    },
+    {
+      "productId": "p5",
+      "name": "Cá Viên Chiên Nước Mắm Tỏi Ớt",
+      "category": "Đồ ăn vặt",
+      "size": "Phần thường",
+      "toppings": [],
+      "note": "",
+      "qty": 22,
+      "unitPrice": 38000
+    },
+    {
+      "productId": "p4",
+      "name": "Trà Đào Cam Sả Giải Nhiệt",
+      "category": "Trà trái cây",
+      "size": "Size M (Chuẩn)",
+      "toppings": [],
+      "note": "",
+      "qty": 17,
+      "unitPrice": 32000
+    }
+  ],
+  "voucherCode": "",
+  "discount": 0,
+  "total": 42558000
+}
