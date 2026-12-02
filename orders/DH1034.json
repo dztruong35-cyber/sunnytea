@@ -1,0 +1,35 @@
+{
+  "id": "DH1034",
+  "userId": "u_1795367904988",
+  "customerName": "Nguyen Nhut Truong",
+  "customerPhone": "0939893304",
+  "customerDob": "2007-11-11",
+  "receiveType": "delivery",
+  "address": "long dinh",
+  "paymentMethod": "cod",
+  "transferMemo": "",
+  "paymentStatus": "unpaid",
+  "status": "pending",
+  "createdAt": "2026-12-02T17:52:31.930Z",
+  "receiptImage": "",
+  "items": [
+    {
+      "productId": "p6",
+      "name": "Combo Trà Sữa + Bánh Tráng Trộn",
+      "category": "Trà sữa",
+      "size": "Size L (Khổng lồ)",
+      "toppings": [
+        "Trân châu đường đen",
+        "Kem cheese béo mặn",
+        "Thạch phô mai tươi",
+        "Pudding trứng mềm"
+      ],
+      "note": "70% đường • Đá bình thường",
+      "qty": 1129,
+      "unitPrice": 98000
+    }
+  ],
+  "voucherCode": "",
+  "discount": 0,
+  "total": 110642000
+}
