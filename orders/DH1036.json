@@ -8,8 +8,8 @@
   "address": "long dinh",
   "paymentMethod": "cod",
   "transferMemo": "",
-  "paymentStatus": "unpaid",
-  "status": "pending",
+  "paymentStatus": "paid",
+  "status": "completed",
   "createdAt": "2026-12-02T17:51:56.335Z",
   "receiptImage": "",
   "items": [
