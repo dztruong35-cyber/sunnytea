@@ -1,0 +1,38 @@
+{
+  "id": "POS6264",
+  "userId": "pos_walkin",
+  "customerName": "Khách tại quầy",
+  "customerPhone": "Tại quầy",
+  "customerDob": "",
+  "receiveType": "pickup",
+  "address": "Mua trực tiếp tại quầy",
+  "paymentMethod": "cod",
+  "transferMemo": "",
+  "paymentStatus": "paid",
+  "status": "completed",
+  "createdAt": "2026-12-02T17:53:36.264Z",
+  "receiptImage": "",
+  "items": [
+    {
+      "productId": "p4",
+      "name": "Trà Đào Cam Sả Giải Nhiệt",
+      "category": "Trà trái cây",
+      "size": "Tại quầy",
+      "toppings": [],
+      "note": "",
+      "qty": 1,
+      "unitPrice": 32000
+    },
+    {
+      "productId": "p6",
+      "name": "Combo Trà Sữa + Bánh Tráng Trộn",
+      "category": "Trà sữa",
+      "size": "Tại quầy",
+      "toppings": [],
+      "note": "",
+      "qty": 3,
+      "unitPrice": 59000
+    }
+  ],
+  "total": 209000
+}
