@@ -8,35 +8,28 @@
   "address": "long dinh",
   "paymentMethod": "cod",
   "transferMemo": "",
-  "paymentStatus": "paid",
-  "status": "completed",
-  "createdAt": "2026-11-22T17:26:52.718Z",
+  "paymentStatus": "unpaid",
+  "status": "pending",
+  "createdAt": "2026-12-02T17:51:18.047Z",
   "receiptImage": "",
   "items": [
-    {
-      "productId": "p5",
-      "name": "Cá Viên Chiên Nước Mắm Tỏi Ớt",
-      "category": "Đồ ăn vặt",
-      "size": "Phần thường",
-      "toppings": [],
-      "note": "",
-      "qty": 26,
-      "unitPrice": 38000
-    },
     {
       "productId": "p6",
       "name": "Combo Trà Sữa + Bánh Tráng Trộn",
       "category": "Trà sữa",
       "size": "Size L (Khổng lồ)",
       "toppings": [
-        "Kem cheese béo mặn"
+        "Trân châu đường đen",
+        "Kem cheese béo mặn",
+        "Thạch phô mai tươi",
+        "Pudding trứng mềm"
       ],
       "note": "70% đường • Đá bình thường",
-      "qty": 255,
-      "unitPrice": 75000
+      "qty": 1069,
+      "unitPrice": 98000
     }
   ],
-  "voucherCode": "TRUONGCUTE",
-  "discount": 8045200,
-  "total": 12067800
+  "voucherCode": "",
+  "discount": 0,
+  "total": 104762000
 }
