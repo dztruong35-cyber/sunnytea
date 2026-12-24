@@ -367,6 +367,16 @@
       background: rgba(234, 88, 12, 0.25) !important;
       color: #fdba74 !important;
     }
+    /* Clean inline quantity number input */
+    .qty-num-input {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+    .qty-num-input::-webkit-outer-spin-button,
+    .qty-num-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
     /* Order Stepper */
     .order-step-line { height: 2px; flex: 1; background: #fed7aa; border-radius: 9999px; }
     .order-step-line.done { background: linear-gradient(90deg, #f97316, #10b981); }
@@ -1434,7 +1444,7 @@
       <div class="p-4 border-t border-orange-100 bg-cream flex items-center gap-3 shrink-0">
         <div class="flex items-center border border-orange-200 bg-white rounded-xl overflow-hidden">
           <button id="custQtyMinus" type="button" class="px-3 py-2 font-bold text-orange-600 hover:bg-orange-50">−</button>
-          <span id="custQtyVal" class="px-3 py-2 font-extrabold text-sm">1</span>
+          <input id="custQtyVal" type="number" inputmode="numeric" min="1" max="99" value="1" aria-label="Số lượng món" class="qty-num-input w-12 py-2 text-center font-extrabold text-sm bg-transparent border-0 focus:outline-none focus:bg-orange-50/70" />
           <button id="custQtyPlus" type="button" class="px-3 py-2 font-bold text-orange-600 hover:bg-orange-50">+</button>
         </div>
         <button id="btnConfirmCustomize" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white font-extrabold text-sm shadow-md transition active:scale-95">
@@ -4107,7 +4117,7 @@
       document.getElementById('custName').textContent = p.name;
       document.getElementById('custDesc').textContent = p.desc || '';
       document.getElementById('custNote').value = '';
-      document.getElementById('custQtyVal').textContent = '1';
+      document.getElementById('custQtyVal').value = '1';
 
       document.getElementById('custSizeOptions').innerHTML = catSizes.map((sz, idx) => `
         <label class="cursor-pointer">
@@ -4334,7 +4344,7 @@
               <span class="font-extrabold text-sm text-orange-600">${fmtMoney(item.unitPrice * item.qty)}</span>
               <div class="flex items-center gap-1.5 bg-white border border-orange-200 rounded-xl px-1 py-0.5">
                 <button type="button" data-cart-dec="${idx}" class="w-6 h-6 rounded-lg hover:bg-orange-50 text-orange-600 font-bold text-xs">−</button>
-                <span class="text-xs font-extrabold w-5 text-center">${item.qty}</span>
+                <input type="number" inputmode="numeric" min="1" max="99" value="${item.qty}" data-cart-qty-input="${idx}" aria-label="Số lượng trong giỏ" class="qty-num-input text-xs font-extrabold w-9 h-6 text-center bg-transparent border-0 rounded-md focus:outline-none focus:bg-orange-50" />
                   <div class="flex items-center gap-0.5">
                     <button type="button" data-cart-dup="${idx}" class="text-stone-300 hover:text-orange-500 text-xs font-bold p-1 transition" title="Nhân đôi món này">📋</button>
                   <button type="button" data-cart-inc="${idx}" class="w-6 h-6 rounded-lg hover:bg-orange-50 text-orange-600 font-bold text-xs">+</button>
@@ -5902,17 +5912,39 @@
           updateCustomizePrice();
         }
       });
+      const custQtyEl = document.getElementById('custQtyVal');
+      if (custQtyEl) {
+        custQtyEl.addEventListener('focus', () => { try { custQtyEl.select(); } catch (e) {} });
+        custQtyEl.addEventListener('input', () => {
+          const raw = parseInt(custQtyEl.value, 10);
+          if (!isNaN(raw) && raw >= 1) {
+            customizeQty = Math.min(99, raw);
+            if (raw > 99) custQtyEl.value = '99';
+            updateCustomizePrice();
+          }
+        });
+        const normalizeCustQty = () => {
+          const raw = parseInt(custQtyEl.value, 10);
+          customizeQty = (!isNaN(raw) && raw >= 1) ? Math.min(99, raw) : 1;
+          custQtyEl.value = String(customizeQty);
+          updateCustomizePrice();
+        };
+        custQtyEl.addEventListener('change', normalizeCustQty);
+        custQtyEl.addEventListener('blur', normalizeCustQty);
+      }
       document.getElementById('custQtyMinus').addEventListener('click', () => {
         if (customizeQty > 1) {
           customizeQty--;
-          document.getElementById('custQtyVal').textContent = String(customizeQty);
+          document.getElementById('custQtyVal').value = String(customizeQty);
           updateCustomizePrice();
         }
       });
       document.getElementById('custQtyPlus').addEventListener('click', () => {
-        customizeQty++;
-        document.getElementById('custQtyVal').textContent = String(customizeQty);
-        updateCustomizePrice();
+        if (customizeQty < 99) {
+          customizeQty++;
+          document.getElementById('custQtyVal').value = String(customizeQty);
+          updateCustomizePrice();
+        }
       });
       document.getElementById('btnConfirmCustomize').addEventListener('click', () => {
         if (!customizingProduct) return;
@@ -5970,7 +6002,22 @@
       if (topBtn) topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
       document.getElementById('btnCloseCart').addEventListener('click', closeCartDrawer);
       document.getElementById('cartBackdrop').addEventListener('click', closeCartDrawer);
-      document.getElementById('cartItemsContainer').addEventListener('click', (e) => {
+      const cartContainerEl = document.getElementById('cartItemsContainer');
+      cartContainerEl.addEventListener('focusin', (e) => {
+        const inp = e.target.closest('[data-cart-qty-input]');
+        if (inp) { try { inp.select(); } catch (err) {} }
+      });
+      cartContainerEl.addEventListener('change', (e) => {
+        const inp = e.target.closest('[data-cart-qty-input]');
+        if (!inp) return;
+        const idx = Number(inp.dataset.cartQtyInput);
+        if (!cart[idx]) return;
+        const raw = parseInt(inp.value, 10);
+        const nextQty = (!isNaN(raw) && raw >= 1) ? Math.min(99, raw) : 1;
+        cart[idx].qty = nextQty;
+        updateCartUI();
+      });
+      cartContainerEl.addEventListener('click', (e) => {
         const dupBtn = e.target.closest('[data-cart-dup]');
         if (dupBtn) {
           const idx = Number(dupBtn.dataset.cartDup);
