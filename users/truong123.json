@@ -8,5 +8,5 @@
   "dob": "2007-11-11",
   "address": "long dinh",
   "createdAt": "2026-11-22T17:18:24.988Z",
-  "banned": false
+  "banned": true
 }
