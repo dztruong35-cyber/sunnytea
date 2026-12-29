@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T14:28:17.066Z",
+  "updatedAt": "2026-12-29T14:30:09.673Z",
   "settings": {
     "shopName": "Tiệm Trà Sữa & Ăn Vặt Nhà Sunny",
     "bankName": "MB Bank (Ngân hàng Quân Đội)",
@@ -170,7 +170,15 @@
       "active": true
     }
   ],
-  "reviews": [],
+  "reviews": [
+    {
+      "id": "rev_1798554609074",
+      "author": "Chủ Tiệm (Admin)",
+      "stars": 5,
+      "text": "Đồ ăn khá ngon, nước uống rất tuyệt vời",
+      "createdAt": "2026-12-29T14:30:09.074Z"
+    }
+  ],
   "products": [
     {
       "id": "p1",
