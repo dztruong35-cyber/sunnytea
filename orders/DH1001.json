@@ -1,0 +1,53 @@
+{
+  "id": "DH1001",
+  "userId": "u_1798555032683",
+  "customerName": "Nguyễn Thị Hoài Em",
+  "customerPhone": "0907677941",
+  "customerDob": "2008-09-29",
+  "receiveType": "delivery",
+  "address": "long thành, long định",
+  "orderNote": "",
+  "paymentMethod": "cod",
+  "transferMemo": "",
+  "paymentStatus": "unpaid",
+  "status": "pending",
+  "createdAt": "2026-12-29T14:39:35.755Z",
+  "receiptImage": "",
+  "items": [
+    {
+      "productId": "p1",
+      "name": "Trà Sữa Trân Châu Đường Đen Kem Cheese",
+      "category": "Trà sữa",
+      "size": "Size M (Chuẩn)",
+      "toppings": [],
+      "note": "",
+      "qty": 3,
+      "unitPrice": 35000
+    },
+    {
+      "productId": "p2",
+      "name": "Bánh Tráng Trộn Sài Gòn Full Topping",
+      "category": "Bánh tráng",
+      "size": "Phần thường",
+      "toppings": [],
+      "note": "",
+      "qty": 1,
+      "unitPrice": 30000
+    },
+    {
+      "productId": "p1",
+      "name": "Trà Sữa Trân Châu Đường Đen Kem Cheese",
+      "category": "Trà sữa",
+      "size": "Size M (Chuẩn)",
+      "toppings": [
+        "Trân châu đường đen"
+      ],
+      "note": "50% đường • Ít đá",
+      "qty": 1,
+      "unitPrice": 42000
+    }
+  ],
+  "voucherCode": "",
+  "discount": 0,
+  "total": 177000
+}
