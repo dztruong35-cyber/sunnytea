@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T14:27:41.869Z",
+  "updatedAt": "2026-12-29T14:27:51.842Z",
   "settings": {
     "shopName": "Tiệm Trà Sữa & Ăn Vặt Nhà Sunny",
     "bankName": "MB Bank (Ngân hàng Quân Đội)",
@@ -37,10 +37,6 @@
         {
           "label": "Size L (Khổng lồ)",
           "extra": 6000
-        },
-        {
-          "label": "size xxxxxxl",
-          "extra": 222222
         }
       ],
       "Trà trái cây": [
