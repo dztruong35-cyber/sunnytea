@@ -1,0 +1,31 @@
+{
+  "id": "DH1074",
+  "userId": "u_1795367904988",
+  "customerName": "Nguyen Nhut Truong",
+  "customerPhone": "0939893304",
+  "customerDob": "2007-11-11",
+  "receiveType": "delivery",
+  "address": "long dinh",
+  "orderNote": "",
+  "paymentMethod": "cod",
+  "transferMemo": "",
+  "paymentStatus": "paid",
+  "status": "completed",
+  "createdAt": "2026-12-30T11:49:10.368Z",
+  "receiptImage": "",
+  "items": [
+    {
+      "productId": "p1",
+      "name": "Trà Sữa Trân Châu Đường Đen Kem Cheese",
+      "category": "Trà sữa",
+      "size": "Size M (Chuẩn)",
+      "toppings": [],
+      "note": "",
+      "qty": 1,
+      "unitPrice": 35000
+    }
+  ],
+  "voucherCode": "",
+  "discount": 0,
+  "total": 35000
+}
