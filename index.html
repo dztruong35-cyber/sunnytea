@@ -43,12 +43,24 @@
     };
   </script>
   <style>
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+      max-width: 100%;
+      overflow-x: hidden;
+      overflow-x: clip;
+    }
     body {
       font-family: 'Inter', system-ui, sans-serif;
       background-color: #FFFBF5;
       color: #261812;
+      width: 100%;
+      max-width: 100%;
       overflow-x: hidden;
+      overflow-x: clip;
+      -webkit-text-size-adjust: 100%;
+    }
+    header, main, footer, section {
+      max-width: 100%;
     }
 
     /* Floating animations */
@@ -62,6 +74,12 @@
     }
     .animate-float { animation: floatSlow 3.6s ease-in-out infinite; }
     .animate-float-delayed { animation: floatDelayed 4.2s ease-in-out 0.8s infinite; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media (max-width: 639px) {
+      input, select, textarea { font-size: 16px; }
+      #adminSupremeBar button, #adminSupremeBar span { white-space: nowrap; }
+    }
 
     /* Cart bounce when item lands */
     @keyframes cartBounce {
@@ -503,27 +521,27 @@
   <div id="scrollProgressBar"></div>
 
   <!-- ==================== ADMIN SUPREME LIVE-EDIT TOOLBAR ==================== -->
-  <div id="adminSupremeBar" class="hidden sticky top-0 z-50 bg-gradient-to-r from-stone-900 via-cocoa to-rose-950 text-white border-b border-orange-500/40 shadow-lg">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-cocoa text-[11px] font-black uppercase tracking-wider">👑 Admin Tối Cao</span>
-        <span id="adminTopSyncBadge" class="px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold text-orange-100">⏳ Đang kết nối GitHub...</span>
+  <div id="adminSupremeBar" class="hidden sticky top-0 z-50 bg-gradient-to-r from-stone-900 via-cocoa to-rose-950 text-white border-b border-orange-500/40 shadow-lg w-full max-w-full overflow-x-hidden">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 sm:py-2 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-1.5 sm:gap-2">
+      <div class="flex items-center justify-between sm:justify-start gap-2 min-w-0">
+        <span class="shrink-0 px-2 py-0.5 rounded-full bg-amber-400 text-cocoa text-[10px] sm:text-[11px] font-black uppercase tracking-wider">👑 Admin</span>
+        <span id="adminTopSyncBadge" class="truncate px-2 py-0.5 rounded-full bg-white/15 text-[10px] sm:text-[11px] font-bold text-orange-100">⏳ Đang kết nối GitHub...</span>
         <span id="liveEditHint" class="text-xs text-orange-200 hidden xl:inline">Bật "Sửa trực tiếp" để chạm vào chữ, giá, ảnh trên web và sửa ngay!</span>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="btnToggleShopOpen" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition flex items-center gap-1">
+      <div class="flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 -mx-3 px-3 sm:mx-0 sm:px-0">
+        <button id="btnToggleShopOpen" type="button" class="shrink-0 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-xs font-extrabold transition flex items-center gap-1">
           <span id="shopOpenBtnText">🟢 Quán đang MỞ</span>
         </button>
-        <button id="btnToggleLiveEdit" type="button" class="px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold transition flex items-center gap-1.5">
+        <button id="btnToggleLiveEdit" type="button" class="shrink-0 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-[11px] sm:text-xs font-extrabold transition flex items-center gap-1">
           <span>✏️</span><span id="liveEditBtnText">Sửa trực tiếp: TẮT</span>
         </button>
-        <button id="btnSaveRevision" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5">
+        <button id="btnSaveRevision" type="button" class="shrink-0 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] sm:text-xs font-extrabold shadow-sm transition flex items-center gap-1">
           <span>💾</span><span>Lưu bản cập nhật</span>
         </button>
-        <button id="btnBarPushGithub" type="button" class="px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5">
+        <button id="btnBarPushGithub" type="button" class="shrink-0 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-[11px] sm:text-xs font-extrabold shadow-sm transition flex items-center gap-1">
           <span>☁️</span><span>Đẩy lên GitHub</span>
         </button>
-        <button id="btnOpenHistory" type="button" class="px-3 py-1.5 rounded-xl bg-orange-500/25 hover:bg-orange-500/40 border border-orange-400/40 text-orange-100 text-xs font-bold transition flex items-center gap-1.5">
+        <button id="btnOpenHistory" type="button" class="shrink-0 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-orange-500/25 hover:bg-orange-500/40 border border-orange-400/40 text-orange-100 text-[11px] sm:text-xs font-bold transition flex items-center gap-1">
           <span>🕒</span><span>Lịch sử (<span id="revisionCountBadge">1</span>)</span>
         </button>
       </div>
@@ -531,21 +549,21 @@
   </div>
 
   <!-- TOP NAVIGATION BAR -->
-  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-orange-100 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+  <header class="sticky top-0 z-40 w-full max-w-full bg-white/90 backdrop-blur-md border-b border-orange-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
       <!-- Brand Logo -->
-      <div class="flex items-center gap-2.5 text-left group shrink-0">
-        <button id="btnLogoHome" type="button" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 flex items-center justify-center text-white text-xl shadow-md shadow-orange-200 group-hover:scale-105 transition">
+      <div class="flex items-center gap-2 sm:gap-2.5 text-left group min-w-0 flex-1 md:flex-none">
+        <button id="btnLogoHome" type="button" class="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 flex items-center justify-center text-white text-lg sm:text-xl shadow-md shadow-orange-200 group-hover:scale-105 transition">
           🧋
         </button>
-        <div class="leading-tight">
-          <div id="headerShopName" data-editable="settings.shopName" class="font-extrabold text-base sm:text-lg tracking-tight text-cocoa">Tiệm Trà Sữa & Ăn Vặt</div>
-          <div id="headerTagline" data-editable="content.headerTagline" class="text-[11px] font-medium text-orange-600 hidden sm:block">Đặt online • Giao nóng tận tay</div>
+        <div class="leading-tight min-w-0 flex-1">
+          <div id="headerShopName" data-editable="settings.shopName" class="font-extrabold text-[13px] sm:text-lg tracking-tight text-cocoa truncate">Tiệm Trà Sữa & Ăn Vặt</div>
+          <div id="headerTagline" data-editable="content.headerTagline" class="text-[11px] font-medium text-orange-600 hidden sm:block truncate">Đặt online • Giao nóng tận tay</div>
         </div>
       </div>
 
       <!-- Desktop Nav Links -->
-      <nav class="hidden md:flex items-center gap-1 bg-orange-50/80 p-1 rounded-full border border-orange-100">
+      <nav class="hidden md:flex shrink-0 items-center gap-1 bg-orange-50/80 p-1 rounded-full border border-orange-100">
         <button id="navStoreBtn" type="button" class="px-4 py-1.5 rounded-full text-sm font-semibold transition bg-white text-orange-600 shadow-sm">
           Thực đơn
         </button>
@@ -558,29 +576,29 @@
       </nav>
 
       <!-- Right Action Controls -->
-      <div class="flex items-center gap-2 sm:gap-2.5">
-        <button id="btnSoundToggle" type="button" title="Bật/tắt hiệu ứng âm thanh" class="w-9 h-9 rounded-xl border border-orange-100 bg-orange-50/70 hover:bg-orange-100 text-orange-700 flex items-center justify-center transition text-sm">
+      <div class="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+        <button id="btnSoundToggle" type="button" title="Bật/tắt hiệu ứng âm thanh" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-orange-100 bg-orange-50/70 hover:bg-orange-100 text-orange-700 flex items-center justify-center transition text-xs sm:text-sm">
           🔊
         </button>
-        <button id="btnThemeToggle" type="button" title="Đổi giao diện Sáng / Tối sang trọng" class="w-9 h-9 rounded-xl border border-orange-100 bg-orange-50/70 hover:bg-orange-100 text-orange-700 flex items-center justify-center transition text-sm">
+        <button id="btnThemeToggle" type="button" title="Đổi giao diện Sáng / Tối sang trọng" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-orange-100 bg-orange-50/70 hover:bg-orange-100 text-orange-700 flex items-center justify-center transition text-xs sm:text-sm">
           🌙
         </button>
 
-        <button id="btnAccount" type="button" class="flex items-center gap-2 px-3 py-2 rounded-xl border border-orange-200 bg-white hover:bg-orange-50 text-sm font-semibold text-cocoa transition">
+        <button id="btnAccount" type="button" class="flex items-center gap-1.5 sm:gap-2 px-1.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-orange-200 bg-white hover:bg-orange-50 text-sm font-semibold text-cocoa transition">
           <span id="accountAvatar" class="w-6 h-6 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center text-xs font-bold">👤</span>
           <span id="accountLabel" class="hidden sm:inline max-w-[120px] truncate">Đăng nhập</span>
         </button>
 
-        <button id="btnOpenCart" type="button" class="relative flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white font-bold text-sm shadow-md shadow-orange-200 transition active:scale-95">
-          <span class="text-base">🛒</span>
+        <button id="btnOpenCart" type="button" class="relative flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white font-bold text-xs sm:text-sm shadow-md shadow-orange-200 transition active:scale-95">
+          <span class="text-sm sm:text-base">🛒</span>
           <span class="hidden sm:inline">Giỏ hàng</span>
-          <span id="cartCountBadge" class="min-w-[20px] h-5 px-1.5 rounded-full bg-white text-orange-600 text-xs font-extrabold flex items-center justify-center">0</span>
+          <span id="cartCountBadge" class="min-w-[18px] sm:min-w-[20px] h-[18px] sm:h-5 px-1 sm:px-1.5 rounded-full bg-white text-orange-600 text-[11px] sm:text-xs font-extrabold flex items-center justify-center">0</span>
         </button>
       </div>
     </div>
 
     <!-- Mobile Quick Nav Strip -->
-    <div class="md:hidden flex items-center justify-center gap-2 px-4 py-2 bg-orange-50/70 border-t border-orange-100">
+    <div class="md:hidden flex items-center justify-center gap-1.5 px-3 py-1.5 bg-orange-50/70 border-t border-orange-100">
       <button id="navStoreBtnMobile" type="button" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-white text-orange-600 shadow-sm">
         🧋 Thực đơn
       </button>
@@ -1458,7 +1476,7 @@
   </main>
 
   <!-- FOOTER -->
-  <footer class="bg-white border-t border-orange-100 py-6 mt-auto">
+  <footer class="bg-white border-t border-orange-100 py-6 pb-20 sm:pb-6 mt-auto">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
       <div>© 2026 <strong id="footerShopName" data-editable="settings.shopName" class="text-cocoa">Tiệm Trà Sữa & Ăn Vặt</strong> • Đặt hàng trực tuyến</div>
       <div id="footerShopAddr" data-editable="settings.shopAddress">Giao tận nơi hoặc nhận trực tiếp tại quán</div>
@@ -1498,6 +1516,16 @@
         <div id="cartSavingsBanner" class="hidden px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] font-extrabold text-rose-700 flex items-center justify-between">
           <span>🎉 Tiết kiệm từ giá ưu đãi:</span>
           <span id="cartSavingsAmount" class="font-black">0đ</span>
+        </div>
+        <!-- Delivery Minimum 100k Progress Bar -->
+        <div id="cartDeliveryMinHint" class="p-2.5 rounded-2xl bg-sky-50/90 border border-sky-200/80 space-y-1.5">
+          <div class="flex items-center justify-between gap-2 text-[11px] font-extrabold text-sky-900">
+            <span id="cartDeliveryMinText">🛵 Mua từ 100.000đ để giao tận nơi</span>
+            <span id="cartDeliveryMinPct" class="shrink-0 px-1.5 py-0.5 rounded-full bg-white/90 text-sky-700 text-[10px]">0%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-sky-200/70 overflow-hidden">
+            <div id="cartDeliveryMinBar" class="h-full rounded-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-300" style="width:0%"></div>
+          </div>
         </div>
         <div id="cartEtaLine" class="flex items-center justify-between text-[11px] font-bold text-stone-500">
           <span>⏱️ Thời gian dự kiến làm món</span>
@@ -1679,14 +1707,39 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold text-stone-600 mb-1">Hình thức nhận món</label>
-              <select id="chkReceiveType" class="w-full px-3 py-2 rounded-xl border border-orange-200 bg-white text-sm">
-                <option value="delivery">🛵 Giao hàng tận nơi</option>
-                <option value="pickup">🏪 Qua quán nhận trực tiếp</option>
+              <select id="chkReceiveType" class="w-full px-3 py-2 rounded-xl border border-orange-200 bg-white text-sm font-semibold">
+                <option value="delivery">🛵 Giao hàng tận nơi (từ 100.000đ)</option>
+                <option value="pickup">🏪 Qua quán nhận trực tiếp (hẹn giờ)</option>
               </select>
             </div>
             <div id="chkAddressWrap">
               <label class="block text-xs font-bold text-stone-600 mb-1">Địa chỉ giao hàng</label>
               <input id="chkAddress" type="text" required class="w-full px-3 py-2 rounded-xl border border-orange-200 bg-white text-sm" />
+            </div>
+            <div id="chkDeliveryMinNotice" class="hidden sm:col-span-2 px-3.5 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900 flex flex-wrap items-center justify-between gap-2">
+              <span id="chkDeliveryMinNoticeText">⚠️ Đơn dưới 100.000đ chưa hỗ trợ Giao tận nơi — quán đã chuyển sang Qua quán nhận trực tiếp nhé!</span>
+              <button type="button" id="btnBackToAddMore" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-950 text-[11px] font-extrabold transition">+ Thêm món</button>
+            </div>
+            <div id="chkPickupTimeWrap" class="hidden sm:col-span-2 p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <label class="text-xs font-extrabold text-emerald-900">🕒 Hẹn thời gian ghé quán lấy món</label>
+                <span id="chkPickupTimePreview" class="px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-[11px] font-extrabold text-emerald-700">⚡ Lấy ngay (~15–20 phút)</span>
+              </div>
+              <div id="chkPickupQuickChips" class="flex flex-wrap gap-1.5">
+                <button type="button" data-pickup-preset="asap" class="pickup-chip px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold transition shadow-xs">⚡ Lấy ngay</button>
+                <button type="button" data-pickup-preset="30" class="pickup-chip px-2.5 py-1.5 rounded-xl bg-white border border-emerald-200 text-emerald-800 hover:bg-emerald-100 text-[11px] font-bold transition">+30 phút</button>
+                <button type="button" data-pickup-preset="60" class="pickup-chip px-2.5 py-1.5 rounded-xl bg-white border border-emerald-200 text-emerald-800 hover:bg-emerald-100 text-[11px] font-bold transition">+1 giờ</button>
+                <button type="button" data-pickup-preset="120" class="pickup-chip px-2.5 py-1.5 rounded-xl bg-white border border-emerald-200 text-emerald-800 hover:bg-emerald-100 text-[11px] font-bold transition">+2 giờ</button>
+                <button type="button" data-pickup-preset="custom" class="pickup-chip px-2.5 py-1.5 rounded-xl bg-white border border-emerald-200 text-emerald-800 hover:bg-emerald-100 text-[11px] font-bold transition">📅 Hẹn giờ cụ thể</button>
+              </div>
+              <div id="chkPickupCustomRow" class="hidden flex flex-col sm:flex-row sm:items-center gap-2 pt-0.5">
+                <input id="chkPickupTimeInput" type="datetime-local" class="flex-1 px-3 py-2 rounded-xl border border-emerald-300 bg-white text-xs font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+                <span class="text-[11px] text-emerald-700 font-semibold">Chọn ngày & giờ bạn ghé tiệm lấy</span>
+              </div>
+            </div>
+            <div id="chkEtaPreviewBox" class="sm:col-span-2 px-3.5 py-2.5 rounded-2xl bg-orange-50/80 border border-orange-200/80 flex items-center justify-between gap-2 text-xs">
+              <span id="chkEtaPreviewLabel" class="font-bold text-stone-700">⏱️ Dự kiến giao tận nơi:</span>
+              <span id="chkEtaPreviewVal" class="font-black text-orange-600">~25–35 phút</span>
             </div>
             <div class="sm:col-span-2">
               <div class="flex items-center justify-between mb-1">
@@ -1962,11 +2015,11 @@
   </button>
 
   <!-- ==================== FLOATING QUICK CONTACT (ZALO / CALL) ==================== -->
-  <div id="floatingContactWrap" class="fixed bottom-5 left-4 z-30 flex flex-col gap-2">
-    <a id="btnFloatZalo" href="https://zalo.me/0787818633" target="_blank" rel="noopener noreferrer" title="Nhắn Zalo chủ quán" class="w-11 h-11 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white shadow-lg flex items-center justify-center font-black text-xs transition hover:scale-110">
+  <div id="floatingContactWrap" class="fixed bottom-3 left-3 sm:bottom-5 sm:left-4 z-30 flex flex-row sm:flex-col gap-1.5 sm:gap-2">
+    <a id="btnFloatZalo" href="https://zalo.me/0787818633" target="_blank" rel="noopener noreferrer" title="Nhắn Zalo chủ quán" class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-sky-500/95 hover:bg-sky-600 text-white shadow-lg flex items-center justify-center font-black text-[10px] sm:text-xs transition hover:scale-110 backdrop-blur-xs">
       Zalo
     </a>
-    <a id="btnFloatCall" href="tel:0787818633" title="Gọi nhanh cho quán" class="w-11 h-11 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg flex items-center justify-center text-lg transition hover:scale-110">
+    <a id="btnFloatCall" href="tel:0787818633" title="Gọi nhanh cho quán" class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-emerald-500/95 hover:bg-emerald-600 text-white shadow-lg flex items-center justify-center text-sm sm:text-lg transition hover:scale-110 backdrop-blur-xs">
       📞
     </a>
   </div>
@@ -2106,7 +2159,7 @@
   </button>
 
   <!-- TOAST CONTAINER -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+  <div id="toastContainer" class="fixed bottom-4 left-3 right-3 sm:bottom-5 sm:left-auto sm:right-5 sm:max-w-xs sm:w-full z-[100] flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Round 21: Luxury Customer-Only VIP Welcome Tribute Overlay -->
   <div id="vipWelcomeOverlay" class="hidden fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
@@ -2547,12 +2600,132 @@
       return counts;
     }
 
+    const DELIVERY_MIN_AMOUNT = 100000;
+    let selectedPickupPreset = 'asap';
+
     function getEstimatedPrepRange() {
       const activeCnt = (state.orders || []).filter(o => o && (o.status === 'pending' || o.status === 'preparing')).length;
       const peakExtra = (state.settings && state.settings.peakHourMode) ? 10 : 0;
       const minM = Math.min(55, 12 + activeCnt * 3 + peakExtra);
       const maxM = minM + 8;
       return peakExtra ? `~${minM}–${maxM} phút (Cao điểm)` : `~${minM}–${maxM} phút`;
+    }
+
+    function getDefaultPickupInputValue(addMinutes = 30) {
+      const d = new Date(Date.now() + addMinutes * 60000);
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function formatPickupTimeLabel(val) {
+      if (!val || val === 'asap') return `Lấy ngay (${getEstimatedPrepRange()})`;
+      const d = new Date(val);
+      if (isNaN(d.getTime())) return String(val);
+      const pad = n => String(n).padStart(2, '0');
+      const hh = pad(d.getHours()), mm = pad(d.getMinutes());
+      const dd = pad(d.getDate()), mo = pad(d.getMonth() + 1), yyyy = d.getFullYear();
+      const now = new Date();
+      const isToday = d.getDate() === now.getDate() && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      const tomorrow = new Date(now.getTime() + 86400000);
+      const isTomorrow = d.getDate() === tomorrow.getDate() && d.getMonth() === tomorrow.getMonth() && d.getFullYear() === tomorrow.getFullYear();
+      if (isToday) return `${hh}:${mm} hôm nay (${dd}/${mo})`;
+      if (isTomorrow) return `${hh}:${mm} ngày mai (${dd}/${mo})`;
+      return `${hh}:${mm} ngày ${dd}/${mo}/${yyyy}`;
+    }
+
+    function getSelectedPickupTimeData() {
+      if (selectedPickupPreset === 'asap') {
+        return { label: `Lấy ngay (${getEstimatedPrepRange()})`, iso: '' };
+      }
+      const inp = document.getElementById('chkPickupTimeInput');
+      const val = inp ? inp.value : '';
+      if (!val) {
+        return { label: `Lấy ngay (${getEstimatedPrepRange()})`, iso: '' };
+      }
+      const dt = new Date(val);
+      return {
+        label: formatPickupTimeLabel(val),
+        iso: isNaN(dt.getTime()) ? '' : dt.toISOString()
+      };
+    }
+
+    function setPickupPreset(preset) {
+      selectedPickupPreset = preset || 'asap';
+      const customRow = document.getElementById('chkPickupCustomRow');
+      const inp = document.getElementById('chkPickupTimeInput');
+      document.querySelectorAll('#chkPickupQuickChips .pickup-chip').forEach(btn => {
+        const active = btn.dataset.pickupPreset === selectedPickupPreset;
+        btn.className = active
+          ? 'pickup-chip px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold transition shadow-xs'
+          : 'pickup-chip px-2.5 py-1.5 rounded-xl bg-white border border-emerald-200 text-emerald-800 hover:bg-emerald-100 text-[11px] font-bold transition';
+      });
+      if (selectedPickupPreset === 'asap') {
+        if (customRow) customRow.classList.add('hidden');
+      } else if (selectedPickupPreset === 'custom') {
+        if (inp && !inp.value) inp.value = getDefaultPickupInputValue(45);
+        if (inp) inp.min = getDefaultPickupInputValue(10);
+        if (customRow) customRow.classList.remove('hidden');
+      } else {
+        const mins = Number(selectedPickupPreset) || 30;
+        if (inp) {
+          inp.min = getDefaultPickupInputValue(10);
+          inp.value = getDefaultPickupInputValue(mins);
+        }
+        if (customRow) customRow.classList.add('hidden');
+      }
+      const prevEl = document.getElementById('chkPickupTimePreview');
+      if (prevEl) {
+        const info = getSelectedPickupTimeData();
+        prevEl.textContent = (selectedPickupPreset === 'asap' ? '⚡ ' : '🕒 ') + info.label;
+      }
+      syncCheckoutReceiveTypeUI();
+    }
+
+    function syncCheckoutReceiveTypeUI() {
+      const sel = document.getElementById('chkReceiveType');
+      if (!sel) return;
+      const subtotal = getCartTotal();
+      const canDeliver = subtotal >= DELIVERY_MIN_AMOUNT;
+      const delOpt = sel.querySelector('option[value="delivery"]');
+      if (delOpt) {
+        delOpt.disabled = !canDeliver;
+        delOpt.textContent = canDeliver
+          ? '🛵 Giao hàng tận nơi (từ 100.000đ)'
+          : `🔒 Giao hàng tận nơi (cần thêm ${fmtMoney(DELIVERY_MIN_AMOUNT - subtotal)})`;
+      }
+      if (!canDeliver && sel.value === 'delivery') {
+        sel.value = 'pickup';
+      }
+      const isPickup = sel.value === 'pickup';
+      const addrWrap = document.getElementById('chkAddressWrap');
+      const addrInput = document.getElementById('chkAddress');
+      const pickupWrap = document.getElementById('chkPickupTimeWrap');
+      const notice = document.getElementById('chkDeliveryMinNotice');
+      const noticeTxt = document.getElementById('chkDeliveryMinNoticeText');
+      if (addrWrap) addrWrap.classList.toggle('hidden', isPickup);
+      if (addrInput) addrInput.required = !isPickup;
+      if (pickupWrap) pickupWrap.classList.toggle('hidden', !isPickup);
+      if (notice) {
+        notice.classList.toggle('hidden', canDeliver);
+        if (!canDeliver && noticeTxt) {
+          noticeTxt.textContent = `⚠️ Đơn hiện tại ${fmtMoney(subtotal)} (chưa đủ 100.000đ) — cần thêm ${fmtMoney(DELIVERY_MIN_AMOUNT - subtotal)} để Giao tận nơi. Hiện quán đã chọn sẵn Qua quán nhận trực tiếp!`;
+        }
+      }
+      const etaLabel = document.getElementById('chkEtaPreviewLabel');
+      const etaVal = document.getElementById('chkEtaPreviewVal');
+      const peakOn = !!(state.settings && state.settings.peakHourMode);
+      if (etaLabel && etaVal) {
+        if (isPickup) {
+          const info = getSelectedPickupTimeData();
+          etaLabel.textContent = '🏪 Dự kiến nhận tại quán:';
+          etaVal.textContent = info.label;
+          etaVal.className = 'font-black text-emerald-700';
+        } else {
+          etaLabel.textContent = peakOn ? '🛵 Giao tận nơi (Giờ cao điểm):' : '🛵 Dự kiến giao tận nơi:';
+          etaVal.textContent = peakOn ? '~35–45 phút' : '~25–35 phút';
+          etaVal.className = 'font-black text-orange-600';
+        }
+      }
     }
 
     function renderFlagshipBar() {
@@ -2785,7 +2958,7 @@
         if (!('Notification' in window)) return;
         if (Notification.permission === 'granted') {
           new Notification(`🔔 Đơn mới #${order.id} — SunnyTea`, {
-            body: `${order.customerName || 'Khách'} • ${fmtMoney(order.total)} • ${order.receiveType === 'pickup' ? 'Qua lấy' : 'Giao tận nơi'}`
+            body: `${order.customerName || 'Khách'} • ${fmtMoney(order.total)} • ${order.receiveType === 'pickup' ? ('Hẹn lấy: ' + (order.pickupTime || 'Qua quán lấy')) : 'Giao tận nơi'}`
           });
         }
       } catch (e) { /* ignore */ }
@@ -3745,7 +3918,7 @@
         <div class="border-b border-dashed border-stone-400 pb-2.5 space-y-0.5 text-[11px]">
           <div><strong>Khách:</strong> ${escapeHtml(o.customerName)}</div>
           <div><strong>SĐT:</strong> ${escapeHtml(o.customerPhone)}</div>
-          <div><strong>Nhận:</strong> ${o.receiveType === 'pickup' ? 'Qua quán lấy' : escapeHtml(o.address)}</div>
+          <div><strong>Nhận:</strong> ${o.receiveType === 'pickup' ? ('Qua quán lấy' + (o.pickupTime ? ' • Hẹn: ' + escapeHtml(o.pickupTime) : '')) : escapeHtml(o.address)}</div>
           ${o.orderNote ? `<div><strong>Ghi chú đơn:</strong> ${escapeHtml(o.orderNote)}</div>` : ''}
           <div><strong>TT:</strong> ${o.paymentMethod === 'bank_transfer' ? (o.paymentStatus === 'paid' ? 'Chuyển khoản (ĐÃ NHẬN)' : 'Chuyển khoản (Cần kiểm tra)') : (o.paymentStatus === 'paid' ? 'COD (ĐÃ THU)' : 'Thu khi nhận (COD)')}</div>
         </div>
@@ -3788,7 +3961,7 @@
         new Date(o.createdAt).toLocaleString('vi-VN'),
         o.customerName,
         o.customerPhone,
-        o.receiveType === 'pickup' ? 'Qua quan lay' : 'Giao tan noi',
+        o.receiveType === 'pickup' ? ('Qua quan lay' + (o.pickupTime ? ' (' + o.pickupTime + ')' : '')) : 'Giao tan noi',
         o.address,
         o.orderNote || '',
         (o.items || []).map(i => `${i.qty}x ${i.name} (${i.size || ''})`).join('; '),
@@ -4726,6 +4899,30 @@
       }
       const cartEtaVal = document.getElementById('cartEtaValue');
       if (cartEtaVal) cartEtaVal.textContent = getEstimatedPrepRange();
+      const dMinWrap = document.getElementById('cartDeliveryMinHint');
+      const dMinTxt = document.getElementById('cartDeliveryMinText');
+      const dMinPct = document.getElementById('cartDeliveryMinPct');
+      const dMinBar = document.getElementById('cartDeliveryMinBar');
+      if (dMinWrap && dMinTxt && dMinPct && dMinBar) {
+        const pct = Math.min(100, Math.round((totalAmt / DELIVERY_MIN_AMOUNT) * 100));
+        dMinBar.style.width = pct + '%';
+        dMinPct.textContent = pct + '%';
+        if (totalAmt >= DELIVERY_MIN_AMOUNT) {
+          dMinWrap.className = 'p-2.5 rounded-2xl bg-emerald-50/90 border border-emerald-200/90 space-y-1.5';
+          dMinTxt.className = 'text-emerald-900';
+          dMinTxt.textContent = '✅ Đã đủ 100.000đ — Mở khóa Giao tận nơi!';
+          dMinPct.className = 'shrink-0 px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px]';
+          dMinPct.textContent = 'Đủ ĐK';
+        } else {
+          const remain = Math.max(0, DELIVERY_MIN_AMOUNT - totalAmt);
+          dMinWrap.className = 'p-2.5 rounded-2xl bg-sky-50/90 border border-sky-200/80 space-y-1.5';
+          dMinTxt.className = 'text-sky-900';
+          dMinTxt.textContent = totalAmt === 0
+            ? '🛵 Đơn từ 100.000đ hỗ trợ giao tận nơi'
+            : `🛵 Thêm ${fmtMoney(remain)} để Giao tận nơi (từ 100k)`;
+          dMinPct.className = 'shrink-0 px-1.5 py-0.5 rounded-full bg-white/90 text-sky-700 text-[10px]';
+        }
+      }
       const floatPillSync = document.getElementById('activeOrderFloatPill');
       if (floatPillSync && !floatPillSync.classList.contains('hidden')) {
         floatPillSync.classList.toggle('bottom-36', cart.length > 0);
@@ -5047,9 +5244,9 @@
       document.getElementById('chkName').value = currentUser.fullName || '';
       document.getElementById('chkPhone').value = currentUser.phone || '';
       document.getElementById('chkAddress').value = currentUser.address || '';
-      document.getElementById('chkReceiveType').value = 'delivery';
-      document.getElementById('chkAddressWrap').classList.remove('hidden');
-      document.getElementById('chkAddress').required = true;
+      document.getElementById('chkReceiveType').value = total >= DELIVERY_MIN_AMOUNT ? 'delivery' : 'pickup';
+      setPickupPreset('asap');
+      syncCheckoutReceiveTypeUI();
 
       document.getElementById('chkBankName').textContent = s.bankName;
       document.getElementById('chkBankAcc').textContent = s.bankAccount;
@@ -5268,7 +5465,7 @@
             </div>
             <div class="pt-3 border-t border-orange-50 flex flex-wrap items-center justify-between gap-2">
               <div class="text-xs text-stone-500 space-y-0.5">
-                <div>${o.receiveType === 'pickup' ? '🏪 Qua quán nhận trực tiếp' : '🛵 Giao tới: ' + escapeHtml(o.address)}</div>
+                <div>${o.receiveType === 'pickup' ? `🏪 Qua quán nhận trực tiếp${o.pickupTime ? ` <span class="inline-flex items-center px-2 py-0.5 ml-1 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">🕒 Hẹn: ${escapeHtml(o.pickupTime)}</span>` : ''}` : '🛵 Giao tới: ' + escapeHtml(o.address)}</div>
                 ${o.orderNote ? `<div class="text-orange-600 font-semibold">📌 Ghi chú: ${escapeHtml(o.orderNote)}</div>` : ''}
               </div>
               <div class="flex items-center gap-3">
@@ -5504,6 +5701,7 @@
       const filters = [
         { id: 'all', label: 'Tất cả' },
         { id: 'checking_bank', label: '🔍 Chờ đối soát CK' },
+        { id: 'pickup', label: '🏪 Hẹn lấy tại quán' },
         { id: 'pending', label: '⏳ Chờ xác nhận' },
         { id: 'preparing', label: '🍳 Đang làm' },
         { id: 'completed', label: '✅ Hoàn thành' },
@@ -5532,6 +5730,7 @@
           }
           if (activeOrderFilter === 'all') return true;
           if (activeOrderFilter === 'checking_bank') return o.paymentMethod === 'bank_transfer' && o.paymentStatus === 'checking';
+          if (activeOrderFilter === 'pickup') return o.receiveType === 'pickup';
           return o.status === activeOrderFilter;
         })
         .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -5574,7 +5773,7 @@
                     <a href="https://zalo.me/${escapeHtml(o.customerPhone.replace(/[^\d]/g, ''))}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md bg-sky-100 hover:bg-sky-200 text-sky-800 text-[10px] font-extrabold">💬 Zalo</a>
                   ` : ''}
                 </div>
-                <div>${o.receiveType === 'pickup' ? '🏪 <strong>Qua quán lấy</strong>' : '🛵 Giao tới: ' + escapeHtml(o.address)}</div>
+                <div>${o.receiveType === 'pickup' ? `🏪 <strong>Qua quán lấy</strong>${o.pickupTime ? ` <span class="inline-flex items-center px-2 py-0.5 ml-1 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-800 font-extrabold text-[10px]">🕒 Hẹn: ${escapeHtml(o.pickupTime)}</span>` : ''}` : '🛵 Giao tới: ' + escapeHtml(o.address)}</div>
                 ${o.orderNote ? `<div class="px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">📌 Ghi chú đơn: ${escapeHtml(o.orderNote)}</div>` : ''}
                 ${o.adminNote ? `<div class="px-2.5 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-[11px] font-bold text-indigo-900">🔒 Ghi chú nội bộ Admin: ${escapeHtml(o.adminNote)}</div>` : ''}
                 <div class="flex flex-wrap gap-1.5 pt-1">
@@ -6749,9 +6948,26 @@
         document.getElementById('checkoutModal').classList.add('hidden');
       });
       document.getElementById('chkReceiveType').addEventListener('change', (e) => {
-        const isPickup = e.target.value === 'pickup';
-        document.getElementById('chkAddressWrap').classList.toggle('hidden', isPickup);
-        document.getElementById('chkAddress').required = !isPickup;
+        if (e.target.value === 'delivery' && getCartTotal() < DELIVERY_MIN_AMOUNT) {
+          e.target.value = 'pickup';
+          showToast(`Đơn từ ${fmtMoney(DELIVERY_MIN_AMOUNT)} mới giao tận nơi! Bạn chọn thêm ${fmtMoney(DELIVERY_MIN_AMOUNT - getCartTotal())} nhé.`, 'warning');
+        }
+        syncCheckoutReceiveTypeUI();
+      });
+      document.getElementById('btnBackToAddMore')?.addEventListener('click', () => {
+        document.getElementById('checkoutModal').classList.add('hidden');
+        document.getElementById('menuSection')?.scrollIntoView({ behavior: 'smooth' });
+      });
+      document.getElementById('chkPickupQuickChips')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pickup-preset]');
+        if (!btn) return;
+        setPickupPreset(btn.dataset.pickupPreset);
+      });
+      document.getElementById('chkPickupTimeInput')?.addEventListener('change', () => {
+        selectedPickupPreset = 'custom';
+        const prevEl = document.getElementById('chkPickupTimePreview');
+        if (prevEl) prevEl.textContent = '🕒 ' + getSelectedPickupTimeData().label;
+        syncCheckoutReceiveTypeUI();
       });
       document.querySelectorAll('input[name="paymentMethod"]').forEach(r => {
         r.addEventListener('change', (e) => togglePaymentBoxes(e.target.value));
@@ -6824,6 +7040,31 @@
         errEl.classList.add('hidden');
 
         const receiveType = document.getElementById('chkReceiveType').value;
+        if (receiveType === 'delivery' && chkTotalsNow.subtotal < DELIVERY_MIN_AMOUNT) {
+          errEl.textContent = `Đơn giao tận nơi yêu cầu tối thiểu ${fmtMoney(DELIVERY_MIN_AMOUNT)} (đơn hiện tại ${fmtMoney(chkTotalsNow.subtotal)}). Vui lòng thêm món hoặc chọn Qua quán nhận trực tiếp!`;
+          errEl.classList.remove('hidden');
+          document.getElementById('chkReceiveType').value = 'pickup';
+          syncCheckoutReceiveTypeUI();
+          return;
+        }
+        let pickupTimeData = { label: '', iso: '' };
+        if (receiveType === 'pickup') {
+          if (selectedPickupPreset === 'custom') {
+            const pVal = document.getElementById('chkPickupTimeInput')?.value || '';
+            const pDate = pVal ? new Date(pVal) : null;
+            if (!pDate || isNaN(pDate.getTime())) {
+              errEl.textContent = 'Vui lòng chọn ngày và giờ bạn muốn ghé quán lấy món!';
+              errEl.classList.remove('hidden');
+              return;
+            }
+            if (pDate.getTime() < Date.now() - 60000) {
+              errEl.textContent = 'Thời gian hẹn lấy món không được ở trong quá khứ!';
+              errEl.classList.remove('hidden');
+              return;
+            }
+          }
+          pickupTimeData = getSelectedPickupTimeData();
+        }
         const transferMemo = method === 'bank_transfer' ? document.getElementById('chkTransferMemo').textContent : '';
         const newOrder = {
           id: checkoutDraftOrderId,
@@ -6832,7 +7073,9 @@
           customerPhone: document.getElementById('chkPhone').value.trim(),
           customerDob: currentUser.dob || '',
           receiveType,
-          address: receiveType === 'pickup' ? 'Qua quán nhận trực tiếp' : document.getElementById('chkAddress').value.trim(),
+          pickupTime: pickupTimeData.label,
+          pickupTimeIso: pickupTimeData.iso,
+          address: receiveType === 'pickup' ? ('Qua quán nhận' + (pickupTimeData.label ? ` • Hẹn: ${pickupTimeData.label}` : '')) : document.getElementById('chkAddress').value.trim(),
           orderNote: (document.getElementById('chkOrderNote')?.value || '').trim(),
           paymentMethod: method,
           transferMemo: isZeroTotalOrder ? 'MIEN PHI (VOUCHER 100%)' : transferMemo,
@@ -6940,7 +7183,7 @@
             const linesTxt = [
               `📦 ĐƠN #${ord.id} — ${state.settings.shopName || 'SunnyTea'}`,
               `👤 Khách: ${ord.customerName} (${ord.customerPhone})`,
-              `📍 ${ord.receiveType === 'pickup' ? 'Qua quán nhận' : 'Giao tới: ' + ord.address}`,
+              `📍 ${ord.receiveType === 'pickup' ? ('Qua quán nhận' + (ord.pickupTime ? ' — Hẹn lấy: ' + ord.pickupTime : '')) : 'Giao tới: ' + ord.address}`,
               ...(ord.orderNote ? [`📌 Ghi chú: ${ord.orderNote}`] : []),
               '---',
               ...(ord.items || []).map(it => `• ${it.qty}x ${it.name} (${it.size || ''})${it.toppings && it.toppings.length ? ' + ' + it.toppings.join(', ') : ''}${it.note ? ' [' + it.note + ']' : ''}`),
@@ -8066,7 +8309,7 @@
 
                 <div class="text-xs text-stone-300 flex items-center justify-between">
                   <span>👤 <strong class="text-white">${escapeHtml(o.customerName)}</strong> (${escapeHtml(o.customerPhone)})</span>
-                  <span class="font-bold text-orange-400">${o.receiveType === 'pickup' ? '🏪 Qua lấy' : '🛵 Giao ship'}</span>
+                  <span class="font-bold ${o.receiveType === 'pickup' ? 'text-emerald-300' : 'text-orange-400'}">${o.receiveType === 'pickup' ? ('🏪 Qua lấy' + (o.pickupTime ? ' • 🕒 ' + escapeHtml(o.pickupTime) : '')) : '🛵 Giao ship'}</span>
                 </div>
                 ${o.orderNote ? `<div class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-xs font-bold text-amber-200">📌 Ghi chú đơn: ${escapeHtml(o.orderNote)}</div>` : ''}
 
