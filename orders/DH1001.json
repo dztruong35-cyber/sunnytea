@@ -11,8 +11,8 @@
   "orderNote": "",
   "paymentMethod": "cod",
   "transferMemo": "",
-  "paymentStatus": "unpaid",
-  "status": "pending",
+  "paymentStatus": "paid",
+  "status": "completed",
   "createdAt": "2026-12-30T13:00:08.841Z",
   "receiptImage": "",
   "items": [
