@@ -1019,29 +1019,30 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 2.5: COMMUNITY CHAT (ZALO STYLE) ==================== -->
-    <section id="viewChat" class="hidden max-w-4xl mx-auto px-2.5 sm:px-6 py-3 sm:py-6">
-      <div class="bg-white rounded-3xl border border-sky-200/80 shadow-xl overflow-hidden flex flex-col" style="height: calc(100dvh - 155px); min-height: 520px; max-height: 820px;">
-        <!-- Chat Top Header -->
-        <div class="shrink-0 px-3.5 sm:px-5 py-3 bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 text-white flex items-center justify-between gap-2 shadow-sm">
+    <!-- ==================== VIEW 2.5: COMMUNITY CHAT (PRO MODERN UI) ==================== -->
+    <section id="viewChat" class="hidden max-w-4xl mx-auto px-2 sm:px-6 pt-3 pb-24 sm:py-5">
+      <div class="bg-[#f8fafc] rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-lg overflow-hidden flex flex-col" style="height: calc(100dvh - 185px); min-height: 460px; max-height: 820px;">
+        <!-- Chat Top Header (Clean Glass UI) -->
+        <div class="shrink-0 px-3.5 sm:px-5 py-2.5 sm:py-3 bg-white/95 backdrop-blur-md border-b border-slate-200/80 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center text-xl shrink-0">💬</div>
+            <div class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-orange-400 via-rose-500 to-sky-500 p-[2px] shrink-0 shadow-xs">
+              <div class="w-full h-full rounded-full bg-white flex items-center justify-center text-base sm:text-lg">💬</div>
+              <span id="chatLiveDot" class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white" title="Đang đồng bộ trực tiếp"></span>
+            </div>
             <div class="min-w-0">
-              <div class="font-black text-sm sm:text-base leading-tight truncate flex items-center gap-1.5">
-                <span>Cộng Đồng SunnyTea</span>
-                <span id="chatLiveDot" class="w-2 h-2 rounded-full bg-emerald-300 shrink-0" title="Đang đồng bộ trực tiếp"></span>
-              </div>
-              <div id="chatSubtitle" class="text-[11px] text-sky-100 font-medium truncate">Trò chuyện vui vẻ • Góp ý • Ảnh, Video & Voice</div>
+              <div class="font-extrabold text-[13px] sm:text-[15px] text-slate-900 leading-tight truncate">Cộng Đồng SunnyTea</div>
+              <div id="chatSubtitle" class="text-[11px] text-slate-500 font-medium truncate">Trò chuyện • Ảnh, Video & Voice</div>
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button id="btnChatSearchToggle" type="button" title="Tìm tin nhắn" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm transition">🔍</button>
-            <button id="btnChatRefresh" type="button" title="Tải tin nhắn mới nhất" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm transition">🔄</button>
-            <button id="btnChatModPanel" type="button" title="Quản lý Admin Chat, Từ cấm & Ban" class="hidden px-2.5 h-8 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 text-[11px] font-black transition flex items-center gap-1 shadow-xs">
+            <button id="btnChatFilterToggle" type="button" title="Lọc Ảnh / Video / Voice / Bình chọn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition active:scale-95">☰</button>
+            <button id="btnChatSearchToggle" type="button" title="Tìm tin nhắn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition active:scale-95">🔍</button>
+            <button id="btnChatRefresh" type="button" title="Tải tin nhắn mới nhất" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition active:scale-95">🔄</button>
+            <button id="btnChatModPanel" type="button" title="Quản lý Admin Chat, Từ cấm & Ban" class="hidden px-2.5 h-8 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-200 text-[11px] font-extrabold transition flex items-center gap-1 active:scale-95">
               <span>🛡️</span>
               <span class="hidden sm:inline">Quản lý</span>
             </button>
-            <button id="btnChatLockToggle" type="button" title="Khóa/Mở phòng chat (Admin)" class="hidden px-2.5 h-8 rounded-xl bg-white/20 hover:bg-white/30 text-[11px] font-extrabold transition flex items-center gap-1">
+            <button id="btnChatLockToggle" type="button" title="Khóa/Mở phòng chat (Admin)" class="hidden px-2.5 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-extrabold transition flex items-center gap-1 active:scale-95">
               <span id="chatLockToggleIcon">🔓</span>
               <span class="hidden sm:inline" id="chatLockToggleLabel">Mở</span>
             </button>
@@ -1049,7 +1050,7 @@
         </div>
 
         <!-- Media & Content Filter Strip (like Zalo Group Media) -->
-        <div id="chatFilterStrip" class="shrink-0 px-2.5 sm:px-4 py-1.5 bg-white border-b border-slate-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <div id="chatFilterStrip" class="hidden shrink-0 px-2.5 sm:px-4 py-2 bg-white border-b border-slate-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <button type="button" data-chat-filter="all" class="chat-filter-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-sky-600 text-white transition">Tất cả</button>
           <button type="button" data-chat-filter="image" class="chat-filter-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-sky-50 transition">📷 Ảnh</button>
           <button type="button" data-chat-filter="video" class="chat-filter-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-sky-50 transition">🎬 Video</button>
@@ -1161,8 +1162,8 @@
           <button id="btnChatLoginPrompt" type="button" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-xs transition">Đăng nhập ngay</button>
         </div>
 
-        <!-- Quick Suggestion Chips -->
-        <div id="chatQuickChips" class="shrink-0 px-2.5 sm:px-3 py-1.5 bg-slate-50/90 border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <!-- Quick Suggestion Chips (Collapsed cleanly until toggled via '+' menu) -->
+        <div id="chatQuickChips" class="hidden shrink-0 px-2.5 sm:px-3 py-2 bg-slate-50 border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <button type="button" data-quick-msg="🧋 Hôm nay quán có món gì ngon nhất ạ?" class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-sky-300 text-[11px] font-bold text-slate-700 transition">🧋 Hỏi món ngon</button>
           <button type="button" data-quick-msg="⭐ Góp ý cho quán: " class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-amber-300 text-[11px] font-bold text-slate-700 transition">⭐ Góp ý quán</button>
           <button type="button" data-quick-msg="🔥 Hôm nay quán có mã giảm giá nào không ạ?" class="shrink-0 px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-rose-300 text-[11px] font-bold text-slate-700 transition">🔥 Hỏi ưu đãi</button>
@@ -1170,21 +1171,39 @@
           <span id="chatCharCounter" class="shrink-0 ml-auto text-[10px] font-bold text-slate-400 pl-2">0/600</span>
         </div>
 
-        <!-- Main Zalo-style Composer -->
-        <form id="chatComposerForm" class="shrink-0 p-2 sm:p-3 bg-white border-t border-slate-200 flex items-end gap-1.5 sm:gap-2">
+        <!-- Clean '+' Attachment Drawer (replaces cramped 5-icon row!) -->
+        <div id="chatAttachMenu" class="hidden shrink-0 px-3 py-2.5 bg-white border-t border-slate-100 grid grid-cols-5 gap-2 text-center">
+          <button id="btnChatPickImg" type="button" class="flex flex-col items-center gap-1 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-800 transition active:scale-95">
+            <span class="text-xl leading-none">📷</span>
+            <span class="text-[10px] font-extrabold">Ảnh</span>
+          </button>
+          <button id="btnChatPickVideo" type="button" title="Tối đa 15MB" class="flex flex-col items-center gap-1 py-2 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 transition active:scale-95">
+            <span class="text-xl leading-none">🎬</span>
+            <span class="text-[10px] font-extrabold">Video</span>
+          </button>
+          <button id="btnChatPickAudio" type="button" title="Gửi file âm thanh" class="flex flex-col items-center gap-1 py-2 rounded-2xl bg-violet-50 hover:bg-violet-100 text-violet-800 transition active:scale-95">
+            <span class="text-xl leading-none">🎧</span>
+            <span class="text-[10px] font-extrabold">File âm</span>
+          </button>
+          <button id="btnChatEmojiToggle" type="button" class="flex flex-col items-center gap-1 py-2 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 transition active:scale-95">
+            <span class="text-xl leading-none">😊</span>
+            <span class="text-[10px] font-extrabold">Sticker</span>
+          </button>
+          <button id="btnChatToggleChips" type="button" class="flex flex-col items-center gap-1 py-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition active:scale-95">
+            <span class="text-xl leading-none">⚡</span>
+            <span class="text-[10px] font-extrabold">Gợi ý</span>
+          </button>
+        </div>
+
+        <!-- Ultra-Clean Minimal Composer (Zalo / iMessage Style) -->
+        <form id="chatComposerForm" class="shrink-0 px-2.5 py-2 sm:p-3 bg-white border-t border-slate-200/80 flex items-end gap-2">
           <input id="chatImageInput" type="file" accept="image/*" class="hidden" />
           <input id="chatVideoInput" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" class="hidden" />
-          <div class="flex items-center gap-1 shrink-0 pb-0.5">
-            <button id="btnChatPickImg" type="button" title="Gửi ảnh" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-700 flex items-center justify-center text-base transition">📷</button>
-            <button id="btnChatPickVideo" type="button" title="Gửi video ngắn (≤2.5MB)" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-700 flex items-center justify-center text-base transition">🎬</button>
-            <button id="btnChatRecordVoice" type="button" title="Ghi âm gửi voice (tối đa 20 giây)" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 flex items-center justify-center text-base transition">🎤</button>
-            <button id="btnChatEmojiToggle" type="button" title="Chèn emoji" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-700 flex items-center justify-center text-base transition">😊</button>
-          </div>
-          <textarea id="chatTextInput" rows="1" maxlength="600" placeholder="Nhắn tin, góp ý vui vẻ..." class="flex-1 min-w-0 max-h-24 px-3 py-2 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-400 resize-none leading-snug"></textarea>
-          <button id="btnChatSend" type="submit" class="shrink-0 h-9 sm:h-10 px-3 sm:px-4 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700 text-white font-extrabold text-xs sm:text-sm shadow-sm transition active:scale-95 flex items-center gap-1">
-            <span class="hidden sm:inline">Gửi</span>
-            <span>➤</span>
-          </button>
+          <input id="chatAudioInput" type="file" accept="audio/*,audio/mp4,audio/mpeg,audio/wav,audio/x-m4a" class="hidden" />
+          <button id="btnChatAttachToggle" type="button" aria-label="Đính kèm" class="shrink-0 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xl leading-none flex items-center justify-center transition active:scale-90">+</button>
+          <textarea id="chatTextInput" rows="1" maxlength="600" placeholder="Nhắn tin..." class="flex-1 min-w-0 max-h-24 px-3.5 py-2 rounded-3xl border border-slate-200 bg-slate-100/90 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-400 resize-none leading-snug"></textarea>
+          <button id="btnChatRecordVoice" type="button" title="Ghi âm trực tiếp" class="shrink-0 w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-600 flex items-center justify-center text-base transition active:scale-90">🎤</button>
+          <button id="btnChatSend" type="submit" aria-label="Gửi tin nhắn" class="shrink-0 w-9 h-9 rounded-full bg-gradient-to-br from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-black text-sm shadow-sm transition active:scale-90 flex items-center justify-center">➤</button>
         </form>
       </div>
     </section>
@@ -8865,7 +8884,7 @@
 
     // ==================== COMMUNITY CHAT (ZALO STYLE) ====================
     const CHAT_CACHE_KEY = 'sunnytea_community_chat_v1';
-    const CHAT_MAX_VIDEO_BYTES = 2.5 * 1024 * 1024; // 2.5 MB
+    const CHAT_MAX_VIDEO_BYTES = 15 * 1024 * 1024; // 15 MB (giới hạn thực tế trên GitHub API; video lớn hơn dán link YouTube)
     const CHAT_MAX_VOICE_SECS = 20;
     const CHAT_EMOJIS = ['🧋','😂','❤️','🔥','👍','😍','🥳','😭','🥰','🎉','🍜','🍦','✨','🙏','👏','🤩','😎','💯','🤤','💖','👀','🙈','☕','⚡'];
     const CHAT_REACTIONS = ['❤️','👍','😂','😍','🔥','😮'];
@@ -9336,9 +9355,10 @@
               <div class="text-[11px] font-black text-orange-800 mt-1.5">${escapeHtml(m.stickerLabel || '')}</div>
             </div>`;
         } else if (m.mediaType === 'image' && m.mediaData) {
-          mediaHtml = `<img src="${escapeHtml(m.mediaData)}" alt="Ảnh chat" data-chat-zoom="1" class="mt-1 rounded-2xl max-w-[240px] sm:max-w-[280px] max-h-72 object-cover cursor-zoom-in border ${isMine ? 'border-white/30' : 'border-slate-200'}" />`;
+          mediaHtml = `<img src="${escapeHtml(m.mediaData)}" alt="Ảnh chat" data-chat-zoom="1" class="block rounded-2xl max-w-[240px] sm:max-w-[300px] max-h-80 object-cover cursor-zoom-in shadow-sm" />`;
         } else if (m.mediaType === 'video' && m.mediaData) {
-          mediaHtml = `<video src="${escapeHtml(m.mediaData)}" controls playsinline preload="metadata" class="mt-1 rounded-2xl max-w-[250px] sm:max-w-[300px] max-h-64 bg-black border ${isMine ? 'border-white/30' : 'border-slate-200'}"></video>`;
+          const vidUrl = (typeof getVoiceBlobUrl === 'function') ? getVoiceBlobUrl('vid_' + m.id, m.mediaData) : m.mediaData;
+          mediaHtml = `<video src="${vidUrl}" controls playsinline webkit-playsinline preload="metadata" class="block rounded-2xl max-w-[260px] sm:max-w-[320px] max-h-72 bg-black shadow-sm"></video>`;
         } else if (m.mediaType === 'voice' && m.mediaData) {
           const vDur = Math.max(1, Number(m.voiceDuration) || 0);
           const vId = escapeHtml(m.id);
@@ -9383,28 +9403,36 @@
             ${!isMine ? `<div class="w-8 h-8 rounded-full ${avatarCls} flex items-center justify-center text-sm font-black shrink-0 shadow-xs mb-1">${avatarEmoji}</div>` : ''}
             <div class="max-w-[82%] sm:max-w-[70%] flex flex-col ${isMine ? 'items-end' : 'items-start'}">
               ${!isMine ? `<div class="flex items-center gap-1.5 mb-0.5 px-1 flex-wrap"><span class="text-[11px] font-extrabold text-slate-700">${escapeHtml(m.senderName || 'Khách')}</span>${getChatRankBadge(m)}</div>` : ''}
-              <div data-chat-bubble="${escapeHtml(m.id)}" class="relative ${m.mediaType === 'sticker' ? 'bg-transparent p-0' : (bubbleCls + ' px-3.5 py-2')} text-[13px] sm:text-sm leading-relaxed break-words select-text">
-                ${m.pinned ? `<div class="text-[10px] font-black mb-1 ${isMine ? 'text-amber-200' : 'text-amber-600'}">📌 Tin nhắn đã ghim</div>` : ''}
+              <div data-chat-bubble="${escapeHtml(m.id)}" class="relative ${(m.mediaType === 'sticker' || ((m.mediaType === 'image' || m.mediaType === 'video') && !m.text && !m.replyTo && !m.pinned)) ? 'bg-transparent p-0 shadow-none border-0' : (bubbleCls + ' px-3.5 py-2')} text-[13.5px] sm:text-sm leading-relaxed break-words select-text">
+                ${m.pinned ? `<div class="text-[10px] font-black mb-1 ${isMine ? 'text-amber-200' : 'text-amber-600'}">📌 Đã ghim</div>` : ''}
                 ${replyHtml}
-                ${m.text ? `<div class="whitespace-pre-wrap">${formatChatTextWithMentions(m.text)}</div>` : ''}
+                ${m.text ? `<div class="whitespace-pre-wrap${(m.mediaType === 'image' || m.mediaType === 'video') ? ' mb-1.5' : ''}">${formatChatTextWithMentions(m.text)}</div>` : ''}
                 ${mediaHtml}
+                ${(() => {
+                  const ytMatch = m.text && String(m.text).match(/(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+                  if (!ytMatch) return '';
+                  const vid = ytMatch[1];
+                  return `<div class="mt-2 rounded-2xl overflow-hidden shadow-sm bg-black aspect-video w-[240px] sm:w-[300px]"><iframe src="https://www.youtube-nocookie.com/embed/${vid}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
+                })()}
                 ${chatOpenReactPopoverId === m.id ? `
                   <div class="chat-react-pop absolute -top-11 ${isMine ? 'right-0' : 'left-0'} z-30 flex items-center gap-0.5 px-2 py-1 rounded-full bg-white border border-slate-200 shadow-xl">
                     ${CHAT_REACTIONS.map(em => `<button type="button" data-chat-react="${escapeHtml(m.id)}" data-emoji="${em}" class="w-7 h-7 rounded-full hover:bg-sky-50 text-base flex items-center justify-center transition hover:scale-125">${em}</button>`).join('')}
                   </div>
                 ` : ''}
               </div>
-              <div class="flex flex-wrap items-center gap-1.5 mt-1 px-1">
+              <div class="flex flex-wrap items-center gap-1 mt-0.5 px-1">
                 ${reactBadges}
-                <span class="text-[10px] text-slate-400 font-semibold">${formatChatTime(m.createdAt)}${m.edited ? ' • <em>đã sửa</em>' : ''}${isMine ? (m._sending ? ' • ⏳' : ' • ✓✓') : ''}</span>
-                <button type="button" data-chat-reply="${escapeHtml(m.id)}" class="text-[10px] font-bold text-slate-400 hover:text-sky-600">↩ Trả lời</button>
-                <button type="button" data-chat-react-open="${escapeHtml(m.id)}" class="text-[10px] font-bold text-slate-400 hover:text-amber-600">😀</button>
-                ${m.text ? `<button type="button" data-chat-copy="${escapeHtml(m.id)}" class="text-[10px] font-bold text-slate-400 hover:text-emerald-600">📋</button>` : ''}
-                ${(isMine && m.text && m.mediaType !== 'sticker') ? `<button type="button" data-chat-edit="${escapeHtml(m.id)}" class="text-[10px] font-bold text-slate-400 hover:text-sky-600">✏️ Sửa</button>` : ''}
-                ${isAdmin ? `<button type="button" data-chat-pin="${escapeHtml(m.id)}" class="text-[10px] font-bold text-slate-400 hover:text-amber-600">${m.pinned ? 'Bỏ ghim' : '📌 Ghim'}</button>` : ''}
-                ${(isAdmin && !isMine && m.senderRole !== 'admin') ? `<button type="button" data-chat-ban-user="${escapeHtml(m.userId)}" data-chat-ban-name="${escapeHtml(m.senderName || 'Khách')}" class="text-[10px] font-bold text-rose-500 hover:text-rose-700">🚫 Ban</button>` : ''}
-                ${(isOwnerAdmin && !isMine && m.senderRole !== 'admin') ? `<button type="button" data-chat-toggle-admin="${escapeHtml(m.userId)}" data-chat-toggle-name="${escapeHtml(m.senderName || 'Khách')}" class="text-[10px] font-bold text-sky-600 hover:text-sky-800">${isChatAdminUser(m.userId) ? 'Gỡ Mod' : '🛡️ Cấp Admin'}</button>` : ''}
-                ${canDelete ? `<button type="button" data-chat-del="${escapeHtml(m.id)}" class="text-[10px] font-bold text-slate-400 hover:text-rose-600">🗑️</button>` : ''}
+                <span class="text-[10px] text-slate-400 font-medium" data-chat-meta="${escapeHtml(m.id)}">${formatChatTime(m.createdAt)}${m.edited ? ' • sửa' : ''}${isMine ? (m._sending ? ' • ⏳' : ' • ✓✓') : ''}</span>
+              </div>
+              <div class="chat-msg-actions hidden flex flex-wrap items-center gap-1 mt-1 px-1" data-chat-actions="${escapeHtml(m.id)}">
+                <button type="button" data-chat-reply="${escapeHtml(m.id)}" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-600 shadow-xs">↩ Trả lời</button>
+                <button type="button" data-chat-react-open="${escapeHtml(m.id)}" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] text-slate-600 shadow-xs">😊</button>
+                ${m.text ? `<button type="button" data-chat-copy="${escapeHtml(m.id)}" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] text-slate-600 shadow-xs">📋</button>` : ''}
+                ${(isMine && m.text && m.mediaType !== 'sticker') ? `<button type="button" data-chat-edit="${escapeHtml(m.id)}" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] text-slate-600 shadow-xs">✏️</button>` : ''}
+                ${isAdmin ? `<button type="button" data-chat-pin="${escapeHtml(m.id)}" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] text-slate-600 shadow-xs">${m.pinned ? 'Bỏ ghim' : '📌'}</button>` : ''}
+                ${(isAdmin && !isMine && m.senderRole !== 'admin') ? `<button type="button" data-chat-ban-user="${escapeHtml(m.userId)}" data-chat-ban-name="${escapeHtml(m.senderName || 'Khách')}" class="px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-[10px] font-bold text-rose-600">Ban</button>` : ''}
+                ${(isOwnerAdmin && !isMine && m.senderRole !== 'admin') ? `<button type="button" data-chat-toggle-admin="${escapeHtml(m.userId)}" data-chat-toggle-name="${escapeHtml(m.senderName || 'Khách')}" class="px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-[10px] font-bold text-sky-700">${isChatAdminUser(m.userId) ? 'Gỡ Mod' : 'Mod'}</button>` : ''}
+                ${canDelete ? `<button type="button" data-chat-del="${escapeHtml(m.id)}" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] text-rose-500 shadow-xs">🗑️</button>` : ''}
               </div>
             </div>
           </div>
@@ -9788,7 +9816,7 @@
           return;
         }
         if (file.size > CHAT_MAX_VIDEO_BYTES) {
-          showToast(`Video quá nặng (${(file.size / 1048576).toFixed(1)} MB). Vui lòng chọn video ngắn ≤ 2.5 MB nhé!`, 'error');
+          showToast(`Video quá nặng (${(file.size / 1048576).toFixed(1)} MB). Upload trực tiếp tối đa 15 MB (video 50–500 MB hãy up YouTube rồi dán link vào chat, tự phát có tiếng luôn!).`, 'error');
           e.target.value = '';
           return;
         }
@@ -9797,6 +9825,80 @@
           showChatAttachmentPreview({ type: 'video', dataUrl: reader.result, name: file.name, size: file.size });
         };
         reader.readAsDataURL(file);
+      });
+
+      // Pick Audio / Voice Memo file fallback (works even if browser blocks live mic!)
+      document.getElementById('btnChatPickAudio')?.addEventListener('click', () => {
+        if (!currentUser) { openAuthModal('login'); return; }
+        document.getElementById('chatAudioInput')?.click();
+      });
+      document.getElementById('chatAudioInput')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (!file.type.startsWith('audio/') && !/\.(m4a|mp3|wav|ogg|aac|webm)$/i.test(file.name)) {
+          showToast('Vui lòng chọn file âm thanh / ghi âm (.m4a, .mp3, .wav)!', 'error');
+          e.target.value = '';
+          return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+          showToast(`File ghi âm quá nặng (${(file.size / 1048576).toFixed(1)} MB). Chọn file ≤ 10 MB nhé!`, 'error');
+          e.target.value = '';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          const probe = new Audio(getVoiceBlobUrl('__probe__', dataUrl, true));
+          const done = (dur) => {
+            showChatAttachmentPreview({ type: 'voice', dataUrl, duration: Math.max(1, Math.round(dur || 1)) });
+            showToast('Đã nạp file âm thanh — nghe thử rồi bấm Gửi nhé!', 'success');
+          };
+          probe.addEventListener('loadedmetadata', () => done(probe.duration), { once: true });
+          probe.addEventListener('error', () => done(1), { once: true });
+          setTimeout(() => { if (!chatPendingMedia) done(1); }, 1500);
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      // Clean UI toggles: Filter Strip, '+' Attach Menu, Quick Chips, and Tap-Bubble-For-Actions
+      document.getElementById('btnChatFilterToggle')?.addEventListener('click', () => {
+        document.getElementById('chatFilterStrip')?.classList.toggle('hidden');
+      });
+      document.getElementById('btnChatAttachToggle')?.addEventListener('click', () => {
+        const menu = document.getElementById('chatAttachMenu');
+        const btn = document.getElementById('btnChatAttachToggle');
+        if (!menu) return;
+        const willOpen = menu.classList.contains('hidden');
+        menu.classList.toggle('hidden', !willOpen);
+        if (btn) btn.textContent = willOpen ? '×' : '+';
+        if (!willOpen) {
+          document.getElementById('chatQuickChips')?.classList.add('hidden');
+        }
+      });
+      document.getElementById('btnChatToggleChips')?.addEventListener('click', () => {
+        document.getElementById('chatQuickChips')?.classList.toggle('hidden');
+      });
+      ['btnChatPickImg', 'btnChatPickVideo', 'btnChatPickAudio', 'btnChatEmojiToggle'].forEach(bid => {
+        document.getElementById(bid)?.addEventListener('click', () => {
+          document.getElementById('chatAttachMenu')?.classList.add('hidden');
+          const ab = document.getElementById('btnChatAttachToggle');
+          if (ab) ab.textContent = '+';
+        });
+      });
+      document.getElementById('chatMessagesWrap')?.addEventListener('click', (e) => {
+        if (e.target.closest('[data-voice-play], [data-voice-seek], [data-voice-speed], [data-chat-zoom], [data-chat-vote], [data-chat-react], [data-chat-reply], [data-chat-react-open], [data-chat-copy], [data-chat-edit], [data-chat-pin], [data-chat-ban-user], [data-chat-toggle-admin], [data-chat-del], video, a, iframe')) return;
+        const bubble = e.target.closest('[data-chat-bubble]');
+        if (!bubble) {
+          document.querySelectorAll('.chat-msg-actions:not(.hidden)').forEach(el => el.classList.add('hidden'));
+          return;
+        }
+        const mid = bubble.dataset.chatBubble;
+        const actEl = document.querySelector(`[data-chat-actions="${CSS.escape(mid)}"]`);
+        if (!actEl) return;
+        const wasHidden = actEl.classList.contains('hidden');
+        document.querySelectorAll('.chat-msg-actions:not(.hidden)').forEach(el => el.classList.add('hidden'));
+        if (wasHidden) actEl.classList.remove('hidden');
       });
 
       // Prevent iOS Safari pinch/double-tap zoom
@@ -9974,41 +10076,104 @@
 
         const isWebm = String(msg.mediaData).startsWith('data:audio/webm');
         const audioUrl = getVoiceBlobUrl(id, msg.mediaData);
-        const audio = new Audio(audioUrl);
+        const speed = voiceSpeedMap.get(id) || 1;
+        const audio = document.createElement('audio');
+        audio.src = audioUrl;
         audio.preload = 'auto';
-        audio.playsInline = true;
-        audio.playbackRate = voiceSpeedMap.get(id) || 1;
+        audio.setAttribute('playsinline', '');
+        audio.setAttribute('webkit-playsinline', '');
+        audio.volume = 1;
+        audio.muted = false;
         activeVoiceId = id;
         activeVoiceAudio = audio;
 
-        audio.addEventListener('play', () => updateVoicePlayerUI(id, true, audio.currentTime, audio.duration));
+        let fallbackTried = false;
+        const tryWebAudioFallback = async () => {
+          if (fallbackTried) return false;
+          fallbackTried = true;
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return false;
+            const ctx = new AC();
+            if (ctx.state === 'suspended') await ctx.resume().catch(() => {});
+            const blob = dataUrlToBlob(msg.mediaData);
+            if (!blob) { try { ctx.close(); } catch (e) {} return false; }
+            const ab = await blob.arrayBuffer();
+            const decoded = await ctx.decodeAudioData(ab);
+            const src = ctx.createBufferSource();
+            src.buffer = decoded;
+            src.playbackRate.value = speed;
+            src.connect(ctx.destination);
+            const dur = decoded.duration || msg.voiceDuration || 1;
+            const startAt = ctx.currentTime;
+            updateVoicePlayerUI(id, true, 0, dur);
+            const tick = setInterval(() => {
+              const elapsed = (ctx.currentTime - startAt) * speed;
+              if (elapsed >= dur || activeVoiceId !== id) {
+                clearInterval(tick);
+                return;
+              }
+              updateVoicePlayerUI(id, true, elapsed, dur);
+            }, 120);
+            src.onended = () => {
+              clearInterval(tick);
+              try { ctx.close(); } catch (e) {}
+              if (activeVoiceId === id) {
+                activeVoiceAudio = null;
+                activeVoiceId = null;
+                updateVoicePlayerUI(id, false, 0, dur);
+              }
+            };
+            activeVoiceAudio = {
+              paused: false,
+              duration: dur,
+              currentTime: 0,
+              playbackRate: speed,
+              pause: () => {
+                clearInterval(tick);
+                try { src.stop(); } catch (e) {}
+                try { ctx.close(); } catch (e) {}
+              }
+            };
+            src.start(0);
+            return true;
+          } catch (e) {
+            return false;
+          }
+        };
+
+        const handlePlayFail = async () => {
+          if (activeVoiceId !== id) return;
+          const okFallback = await tryWebAudioFallback();
+          if (okFallback) return;
+          activeVoiceAudio = null;
+          activeVoiceId = null;
+          updateVoicePlayerUI(id, false, 0, msg.voiceDuration || 1);
+          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          if (isIOS && isWebm) {
+            showToast('Voice cũ lưu dạng WebM (iPhone không hỗ trợ). Các voice mới gửi từ giờ sẽ nghe rõ trên mọi máy!', 'info');
+          } else {
+            showToast('Không phát được voice này — thử bấm lại nút ▶ nhé!', 'error');
+          }
+        };
+
+        audio.addEventListener('loadedmetadata', () => {
+          try { audio.playbackRate = speed; } catch (e) {}
+          updateVoicePlayerUI(id, !audio.paused, audio.currentTime, audio.duration);
+        });
+        audio.addEventListener('play', () => {
+          try { audio.playbackRate = speed; } catch (e) {}
+          updateVoicePlayerUI(id, true, audio.currentTime, audio.duration);
+        });
         audio.addEventListener('pause', () => updateVoicePlayerUI(id, false, audio.currentTime, audio.duration));
         audio.addEventListener('timeupdate', () => updateVoicePlayerUI(id, !audio.paused, audio.currentTime, audio.duration));
         audio.addEventListener('ended', () => {
           updateVoicePlayerUI(id, false, 0, audio.duration);
           if (activeVoiceId === id) { activeVoiceAudio = null; activeVoiceId = null; }
         });
-        audio.addEventListener('error', () => {
-          if (activeVoiceId === id) { activeVoiceAudio = null; activeVoiceId = null; }
-          updateVoicePlayerUI(id, false, 0, msg.voiceDuration || 1);
-          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-          if (isIOS && isWebm) {
-            showToast('Voice cũ lưu dạng WebM (iPhone không hỗ trợ). Các voice mới gửi từ giờ sẽ phát ngon lành 100% trên mọi máy!', 'info');
-          } else {
-            showToast('Không phát được file ghi âm này — thử bấm lại nhé!', 'error');
-          }
-        });
+        audio.addEventListener('error', handlePlayFail);
 
-        audio.play().catch((err) => {
-          if (activeVoiceId === id) { activeVoiceAudio = null; activeVoiceId = null; }
-          updateVoicePlayerUI(id, false, 0, msg.voiceDuration || 1);
-          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-          if (isIOS && isWebm) {
-            showToast('Voice cũ lưu dạng WebM (iPhone không hỗ trợ). Ghi âm mới sẽ tự lưu WAV phát mọi máy!', 'info');
-          } else {
-            showToast('Thiết bị chưa cho phép phát âm thanh — bấm lại nút ▶ để nghe nhé!', 'error');
-          }
-        });
+        audio.play().catch(handlePlayFail);
       });
 
       // Voice Recording (Cross-platform WAV 16kHz PCM + live VU meter + preview option)
@@ -10016,6 +10181,7 @@
       let chatRecStream = null;
       let chatRecProcessor = null;
       let chatRecSource = null;
+      let chatRecSilentGain = null;
       let chatPcmBuffers = [];
       let chatRecPreviewMode = false;
       let chatRecIsRecording = false;
@@ -10037,6 +10203,10 @@
           try { chatRecProcessor.disconnect(); } catch (e) {}
           chatRecProcessor.onaudioprocess = null;
           chatRecProcessor = null;
+        }
+        if (chatRecSilentGain) {
+          try { chatRecSilentGain.disconnect(); } catch (e) {}
+          chatRecSilentGain = null;
         }
         if (chatRecSource) {
           try { chatRecSource.disconnect(); } catch (e) {}
@@ -10069,9 +10239,17 @@
           return;
         }
         stopRecordingCleanup();
-        if (canceled || !usePcm) return;
+        if (canceled) return;
+        if (!usePcm) {
+          showToast('Chưa thu được âm thanh — giữ nói gần micro hơn hoặc bấm 🎧 gửi file ghi âm nhé!', 'error');
+          return;
+        }
 
         const wavBlob = encodePcmToWavBlob(pcmSnapshot, srSnapshot, 16000);
+        if (!wavBlob || wavBlob.size <= 44) {
+          showToast('File ghi âm bị trống — vui lòng thử ghi lại nhé!', 'error');
+          return;
+        }
         const reader = new FileReader();
         reader.onload = async () => {
           const dataUrl = reader.result;
@@ -10085,32 +10263,50 @@
         reader.readAsDataURL(wavBlob);
       };
 
+      const requestMicStreamCompat = () => {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          return navigator.mediaDevices.getUserMedia({ audio: true });
+        }
+        const legacy = navigator.getUserMedia || navigator.webkitGetUserMedia || navigator.mozGetUserMedia || navigator.msGetUserMedia;
+        if (legacy) {
+          return new Promise((resolve, reject) => legacy.call(navigator, { audio: true }, resolve, reject));
+        }
+        return Promise.reject({ name: 'NotSupportedError' });
+      };
+
       document.getElementById('btnChatRecordVoice')?.addEventListener('click', async () => {
         if (!currentUser) { openAuthModal('login'); return; }
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast('Trình duyệt không hỗ trợ ghi âm trực tiếp!', 'error');
-          return;
-        }
+        if (chatRecIsRecording) { finalizeRecording(); return; }
         stopActiveVoice();
+
+        // CRITICAL iOS FIX: Create & unlock AudioContext synchronously inside user click BEFORE await!
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let preCtx = null;
+        if (AudioCtx) {
+          try {
+            preCtx = new AudioCtx();
+            if (preCtx.state === 'suspended') preCtx.resume().catch(() => {});
+          } catch (e) { preCtx = null; }
+        }
+
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({
-            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-          });
+          const stream = await requestMicStreamCompat();
           chatRecStream = stream;
           chatRecSeconds = 0;
           chatRecCanceled = false;
           chatRecPreviewMode = false;
           chatPcmBuffers = [];
 
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) {
-            chatAudioCtx = new AudioCtx();
+          if (preCtx) {
+            chatAudioCtx = preCtx;
             if (chatAudioCtx.state === 'suspended') {
               await chatAudioCtx.resume().catch(() => {});
             }
             chatRecSampleRate = chatAudioCtx.sampleRate || 44100;
             chatRecSource = chatAudioCtx.createMediaStreamSource(stream);
-            chatRecProcessor = chatAudioCtx.createScriptProcessor(4096, 1, 1);
+            chatRecProcessor = chatAudioCtx.createScriptProcessor(2048, 1, 1);
+            chatRecSilentGain = chatAudioCtx.createGain();
+            chatRecSilentGain.gain.value = 0; // Mute output path: prevents feedback & Android silencing!
             chatRecProcessor.onaudioprocess = (ev) => {
               if (!chatRecIsRecording) return;
               const input = ev.inputBuffer.getChannelData(0);
@@ -10121,7 +10317,8 @@
               updateRecVuMeter(rms);
             };
             chatRecSource.connect(chatRecProcessor);
-            chatRecProcessor.connect(chatAudioCtx.destination);
+            chatRecProcessor.connect(chatRecSilentGain);
+            chatRecSilentGain.connect(chatAudioCtx.destination);
             chatRecIsRecording = true;
           } else if (typeof MediaRecorder !== 'undefined') {
             const mimeCandidates = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', ''];
@@ -10169,8 +10366,16 @@
             }
           }, 1000);
         } catch (err) {
+          if (preCtx && preCtx !== chatAudioCtx) { try { preCtx.close(); } catch (e) {} }
           stopRecordingCleanup();
-          showToast('Không truy cập được micro — vui lòng cho phép quyền Micro nhé!', 'error');
+          const eName = (err && err.name) || '';
+          if (eName === 'NotAllowedError' || eName === 'PermissionDeniedError') {
+            showToast('Trình duyệt đang chặn Micro! Vào Cài đặt iPhone → Chrome/Safari → bật Micro, hoặc bấm nút 🎧 để gửi file Ghi âm có sẵn nhé!', 'error');
+          } else if (eName === 'NotFoundError' || eName === 'DevicesNotFoundError') {
+            showToast('Không tìm thấy micro trên thiết bị — bấm nút 🎧 để gửi file âm thanh có sẵn!', 'error');
+          } else {
+            showToast(`Không mở được micro (${eName || 'lỗi quyền'}). Bạn bấm nút 🎧 để gửi file Ghi âm vẫn nghe mượt 100%!`, 'error');
+          }
         }
       });
 
@@ -10380,8 +10585,11 @@
     }
 
     async function sendCommunityMessage({ text = '', mediaType = 'none', mediaData = '', voiceDuration = 0, fileName = '', stickerEmoji = '', stickerLabel = '', poll = null }) {
-      if (currentUser && currentUser.role !== 'admin' && await checkCurrentUserBanLive()) return;
       if (!currentUser) { openAuthModal('login'); return; }
+      // Check ban status in background (non-blocking for instant 0ms send!)
+      if (currentUser.role !== 'admin') {
+        checkCurrentUserBanLive().catch(() => {});
+      }
       const myUidNow = String(currentUser.id || currentUser.username || '');
       const isModNow = hasChatModPower(currentUser);
       if (!isModNow && getActiveChatBan(myUidNow)) {
@@ -10425,9 +10633,6 @@
       }
       const spent = getUserTotalSpent(currentUser);
       const rank = getMemberRank(spent);
-      const sendBtn = document.getElementById('btnChatSend');
-      if (sendBtn) sendBtn.disabled = true;
-
       const msgObj = {
         id: 'msg_' + Math.random().toString(36).slice(2, 9),
         userId: String(currentUser.id || currentUser.username || ''),
@@ -10451,20 +10656,24 @@
       };
       chatReplyTarget = null;
       document.getElementById('chatReplyBar')?.classList.add('hidden');
+      document.getElementById('chatAttachMenu')?.classList.add('hidden');
       chatLastSentAt = Date.now();
 
+      // INSTANT 0ms UI + sound + same-device broadcast!
       chatMessages.push(msgObj);
       renderChatMessages(true);
+      playPopSound();
+      if (chatBroadcast) chatBroadcast.postMessage({ type: 'new_msg', msg: { ...msgObj, _sending: false } });
+
+      // Upload to GitHub asynchronously without freezing the composer or re-rendering all images/videos!
       const res = await saveChatMessageToGitHub(msgObj);
-      if (sendBtn) sendBtn.disabled = false;
       delete msgObj._sending;
+      const metaEl = document.querySelector(`[data-chat-meta="${CSS.escape(msgObj.id)}"]`);
       if (res.ok) {
         saveChatCache();
-        renderChatMessages(true);
-        playPopSound();
-        if (chatBroadcast) chatBroadcast.postMessage({ type: 'new_msg', msg: msgObj });
+        if (metaEl) metaEl.textContent = `${formatChatTime(msgObj.createdAt)} • ✓✓`;
       } else {
-        renderChatMessages(false);
+        if (metaEl) metaEl.textContent = `${formatChatTime(msgObj.createdAt)} • ⚠️ lỗi`;
         showToast('Không gửi được tin nhắn lên máy chủ: ' + (res.error || 'Lỗi mạng'), 'error');
       }
     }
