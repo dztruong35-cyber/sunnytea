@@ -1406,23 +1406,25 @@
           <div class="flex items-center gap-1.5 shrink-0">
             <button id="btnChatFilterToggle" type="button" title="Lọc Ảnh / Video / Voice / Bình chọn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition active:scale-95">☰</button>
             <button id="btnChatSearchToggle" type="button" title="Tìm tin nhắn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition active:scale-95">🔍</button>
-            <button id="btnChatThemeToggle" type="button" title="Đổi nền khung chat" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition active:scale-95">🎨</button>
-            <button id="btnChatMuteToggle" type="button" title="Bật/tắt âm báo tin nhắn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition active:scale-95">🔔</button>
             <button id="btnChatRefresh" type="button" title="Tải tin nhắn mới nhất" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition active:scale-95">🔄</button>
-            <button id="btnChatModPanel" type="button" title="Quản lý Admin Chat, Từ cấm & Ban" class="hidden px-2.5 h-8 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-200 text-[11px] font-extrabold transition flex items-center gap-1 active:scale-95">
-              <span>🛡️</span>
-              <span class="hidden sm:inline">Quản lý</span>
-            </button>
-            <button id="btnChatLockToggle" type="button" title="Khóa/Mở phòng chat (Admin)" class="hidden px-2.5 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-extrabold transition flex items-center gap-1 active:scale-95">
-              <span id="chatLockToggleIcon">🔓</span>
-              <span class="hidden sm:inline" id="chatLockToggleLabel">Mở</span>
-            </button>
-            <button id="btnChatClearAll" type="button" title="Xóa & reset toàn bộ đoạn chat (Admin)" class="hidden w-8 h-8 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 flex items-center justify-center text-xs transition active:scale-95">🗑️</button>
+            <button id="btnChatThemeToggle" type="button" title="Cài đặt, Nền chat & Quản lý nhóm" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition active:scale-95">⚙️</button>
           </div>
         </div>
 
-        <!-- Chat Wallpaper / Theme Picker Popover -->
-        <div id="chatThemePopover" class="hidden shrink-0 px-3 py-2 bg-white/95 backdrop-blur-sm border-b border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+        <!-- Chat Settings, Wallpaper & Admin Controls Popover -->
+        <div id="chatThemePopover" class="hidden shrink-0 px-3 py-2.5 bg-white/95 backdrop-blur-sm border-b border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+          <div class="w-full flex items-center flex-wrap gap-1.5 pb-2 border-b border-slate-100">
+            <button id="btnChatMuteToggle" type="button" title="Bật/tắt âm báo tin nhắn" class="px-2.5 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-extrabold flex items-center gap-1 transition active:scale-95">🔔</button>
+            <button id="btnChatModPanel" type="button" title="Quản lý Admin Chat, Từ cấm & Ban" class="hidden px-2.5 h-7 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-200 text-[11px] font-extrabold transition flex items-center gap-1 active:scale-95">
+              <span>🛡️</span>
+              <span>Quản lý</span>
+            </button>
+            <button id="btnChatLockToggle" type="button" title="Khóa/Mở phòng chat (Admin)" class="hidden px-2.5 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-extrabold transition flex items-center gap-1 active:scale-95">
+              <span id="chatLockToggleIcon">🔓</span>
+              <span id="chatLockToggleLabel">Mở</span>
+            </button>
+            <button id="btnChatClearAll" type="button" title="Xóa & reset toàn bộ đoạn chat (Admin)" class="hidden px-2.5 h-7 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-extrabold flex items-center gap-1 transition active:scale-95">🗑️ Xóa chat</button>
+          </div>
           <span class="text-[11px] font-extrabold text-slate-600">🎨 Nền chat:</span>
           <div class="flex items-center gap-1.5 flex-wrap">
             <button type="button" data-chat-theme="default" class="chat-theme-btn px-2.5 py-1 rounded-full text-[11px] font-bold border border-orange-200 bg-orange-50 text-orange-800 transition active:scale-95">Kem</button>
@@ -10907,7 +10909,14 @@
       })();
 
       let _chatBaseInnerH = window.innerHeight;
-      function adjustChatViewportHeight() {
+      let _lastVvTop = -1;
+      let _lastVvH = -1;
+      let _lastHdrPad = -1;
+      let _lastKbOpen = null;
+      let _chatVvRaf = null;
+      let _chatKbTimer = null;
+
+      function adjustChatViewportHeight(allowAutoScroll = false) {
         if (activeView !== 'chat') return;
         const shell = document.getElementById('chatShellCard');
         if (!shell) return;
@@ -10917,72 +10926,104 @@
         const vvTop = (vv && typeof vv.offsetTop === 'number') ? Math.max(0, Math.round(vv.offsetTop)) : 0;
 
         if (isMobile) {
-          // Track tallest observed viewport when keyboard is closed
-          const inputFocused = document.activeElement && document.activeElement.id === 'chatTextInput';
-          if (!inputFocused && vvH > _chatBaseInnerH - 60) {
+          const inputFocused = !!(document.activeElement && document.activeElement.id === 'chatTextInput');
+          if (!inputFocused && vvH > _chatBaseInnerH - 40) {
             _chatBaseInnerH = Math.max(_chatBaseInnerH, vvH);
           }
-          const kbHeight = _chatBaseInnerH - vvH;
-          const kbOpen = inputFocused || kbHeight > 120;
-          document.body.classList.toggle('chat-kb-open', kbOpen);
+          const kbOpen = inputFocused || (_chatBaseInnerH - vvH) > 130;
+
+          if (_lastKbOpen !== kbOpen) {
+            _lastKbOpen = kbOpen;
+            document.body.classList.toggle('chat-kb-open', kbOpen);
+          }
 
           let headerPad = 0;
           if (!kbOpen) {
             const hdr = document.querySelector('header');
             headerPad = hdr ? Math.ceil(hdr.getBoundingClientRect().height) : 0;
           }
-          document.documentElement.style.setProperty('--chat-vv-top', vvTop + 'px');
-          document.documentElement.style.setProperty('--chat-vv-h', vvH + 'px');
-          document.documentElement.style.setProperty('--chat-header-pad', headerPad + 'px');
-          shell.style.height = '100%';
-          if (window.scrollY !== 0) window.scrollTo(0, 0);
+
+          // DEAD-BAND (>= 2px) prevents iOS Safari feedback-loop shaking / jitter!
+          if (Math.abs(vvTop - _lastVvTop) >= 2) {
+            _lastVvTop = vvTop;
+            document.documentElement.style.setProperty('--chat-vv-top', vvTop + 'px');
+          }
+          if (Math.abs(vvH - _lastVvH) >= 2) {
+            _lastVvH = vvH;
+            document.documentElement.style.setProperty('--chat-vv-h', vvH + 'px');
+          }
+          if (Math.abs(headerPad - _lastHdrPad) >= 2) {
+            _lastHdrPad = headerPad;
+            document.documentElement.style.setProperty('--chat-header-pad', headerPad + 'px');
+          }
         } else {
-          document.body.classList.remove('chat-kb-open');
+          if (_lastKbOpen !== false) {
+            _lastKbOpen = false;
+            document.body.classList.remove('chat-kb-open');
+          }
           const rect = shell.getBoundingClientRect();
-          const topOffset = Math.max(0, rect.top);
-          shell.style.height = Math.max(320, Math.floor(vvH - topOffset - 12)) + 'px';
+          const targetH = Math.max(320, Math.floor(vvH - Math.max(0, rect.top) - 12));
+          if (Math.abs(targetH - _lastVvH) >= 2) {
+            _lastVvH = targetH;
+            shell.style.height = targetH + 'px';
+          }
         }
 
-        const wrap = document.getElementById('chatMessagesList');
-        if (wrap && (wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight) < 160) {
-          wrap.scrollTop = wrap.scrollHeight;
+        if (allowAutoScroll) {
+          const wrap = document.getElementById('chatMessagesList');
+          if (wrap && (wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight) < 200) {
+            wrap.scrollTop = wrap.scrollHeight;
+          }
         }
       }
-      window.addEventListener('resize', adjustChatViewportHeight);
+
+      function scheduleChatVvSync(allowAutoScroll = false) {
+        if (activeView !== 'chat') return;
+        if (_chatVvRaf) return;
+        _chatVvRaf = requestAnimationFrame(() => {
+          _chatVvRaf = null;
+          adjustChatViewportHeight(allowAutoScroll);
+        });
+      }
+
+      window.addEventListener('resize', () => scheduleChatVvSync(false));
       window.addEventListener('orientationchange', () => {
         setTimeout(() => {
           _chatBaseInnerH = window.innerHeight;
-          if (activeView === 'chat') adjustChatViewportHeight();
-        }, 200);
+          _lastVvTop = -1; _lastVvH = -1; _lastHdrPad = -1;
+          scheduleChatVvSync(false);
+        }, 250);
       });
       if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', adjustChatViewportHeight);
-        window.visualViewport.addEventListener('scroll', () => {
-          if (activeView === 'chat') adjustChatViewportHeight();
-        });
+        window.visualViewport.addEventListener('resize', () => scheduleChatVvSync(false));
+        window.visualViewport.addEventListener('scroll', () => scheduleChatVvSync(false));
       }
       const _chatInpKb = document.getElementById('chatTextInput');
       if (_chatInpKb) {
         _chatInpKb.addEventListener('focus', () => {
           if (activeView !== 'chat') return;
+          if (_chatKbTimer) clearTimeout(_chatKbTimer);
+          _lastKbOpen = true;
           document.body.classList.add('chat-kb-open');
-          [0, 60, 180, 320, 480].forEach(ms => setTimeout(() => {
-            if (activeView !== 'chat') return;
-            window.scrollTo(0, 0);
-            adjustChatViewportHeight();
-          }, ms));
+          scheduleChatVvSync(true);
+          // Single gentle settle check after iOS keyboard animation finishes
+          _chatKbTimer = setTimeout(() => {
+            if (activeView === 'chat') adjustChatViewportHeight(true);
+          }, 360);
         });
         _chatInpKb.addEventListener('blur', () => {
           if (activeView !== 'chat') return;
-          [80, 220, 380].forEach(ms => setTimeout(() => {
+          if (_chatKbTimer) clearTimeout(_chatKbTimer);
+          _chatKbTimer = setTimeout(() => {
             if (activeView !== 'chat') return;
             const stillFocused = document.activeElement && document.activeElement.id === 'chatTextInput';
             if (!stillFocused) {
+              _lastKbOpen = false;
               document.body.classList.remove('chat-kb-open');
-              window.scrollTo(0, 0);
-              adjustChatViewportHeight();
+              _lastVvTop = -1; _lastVvH = -1; _lastHdrPad = -1;
+              adjustChatViewportHeight(false);
             }
-          }, ms));
+          }, 260);
         });
       }
 
