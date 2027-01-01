@@ -12,6 +12,18 @@
       "reactions": {},
       "createdAt": "2027-01-01T09:30:06.709Z",
       "_pending": true
+    },
+    {
+      "id": "dm_1798795816578_je80",
+      "fromUid": "u_1795367904988",
+      "toUid": "u_admin",
+      "text": "Chsjshsbd",
+      "mediaType": "text",
+      "mediaUrl": "",
+      "replyTo": null,
+      "reactions": {},
+      "createdAt": "2027-01-01T09:30:16.578Z",
+      "_pending": true
     }
   ]
 }
