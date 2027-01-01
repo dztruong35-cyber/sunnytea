@@ -1404,6 +1404,10 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btnChatHeaderInbox" type="button" title="Hộp thư riêng & Lời mời kết bạn" class="relative w-8 h-8 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 flex items-center justify-center text-xs transition active:scale-95">
+              <span>👥</span>
+              <span id="chatHeaderFriendBadge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center leading-none border border-white">0</span>
+            </button>
             <button id="btnChatFilterToggle" type="button" title="Lọc Ảnh / Video / Voice / Bình chọn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition active:scale-95">☰</button>
             <button id="btnChatSearchToggle" type="button" title="Tìm tin nhắn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition active:scale-95">🔍</button>
             <button id="btnChatRefresh" type="button" title="Tải tin nhắn mới nhất" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition active:scale-95">🔄</button>
@@ -1719,10 +1723,11 @@
           </div>
           <button id="btnCloseZaloFriends" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-black flex items-center justify-center">×</button>
         </div>
-        <div class="flex gap-1.5 shrink-0">
-          <button type="button" data-zalo-ftab="friends" class="zalo-ftab-btn flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-sky-600 text-white">Bạn bè</button>
-          <button type="button" data-zalo-ftab="requests" class="zalo-ftab-btn flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600">Lời mời <span id="zaloReqTabCount" class="ml-0.5"></span></button>
-          <button type="button" data-zalo-ftab="people" class="zalo-ftab-btn flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600">Tìm bạn</button>
+        <div class="flex gap-1 shrink-0 overflow-x-auto no-scrollbar">
+          <button type="button" data-zalo-ftab="inbox" class="zalo-ftab-btn flex-1 min-w-[74px] py-1.5 px-2 rounded-xl text-[11px] font-extrabold bg-sky-600 text-white">💬 Tin riêng</button>
+          <button type="button" data-zalo-ftab="friends" class="zalo-ftab-btn flex-1 min-w-[64px] py-1.5 px-2 rounded-xl text-[11px] font-extrabold bg-slate-100 text-slate-600">Bạn bè</button>
+          <button type="button" data-zalo-ftab="requests" class="zalo-ftab-btn flex-1 min-w-[72px] py-1.5 px-2 rounded-xl text-[11px] font-extrabold bg-slate-100 text-slate-600">Lời mời <span id="zaloReqTabCount" class="ml-0.5"></span></button>
+          <button type="button" data-zalo-ftab="people" class="zalo-ftab-btn flex-1 min-w-[68px] py-1.5 px-2 rounded-xl text-[11px] font-extrabold bg-slate-100 text-slate-600">Tìm bạn</button>
         </div>
         <div id="zaloFriendsListBody" class="flex-1 overflow-y-auto space-y-2 pr-0.5"></div>
       </div>
@@ -12802,6 +12807,11 @@ Hành động này không thể hoàn tác.`)) return;
         b.textContent = String(cnt);
         b.classList.toggle('hidden', cnt <= 0);
       }
+      const hb = document.getElementById('chatHeaderFriendBadge');
+      if (hb) {
+        hb.textContent = String(cnt);
+        hb.classList.toggle('hidden', cnt <= 0);
+      }
       const tabCnt = document.getElementById('zaloReqTabCount');
       if (tabCnt) tabCnt.textContent = cnt > 0 ? `(${cnt})` : '';
     }
@@ -12975,12 +12985,76 @@ Hành động này không thể hoàn tác.`)) return;
       }
     }
 
-    function openZaloFriendsModal(tab = 'friends') {
+    function formatDmSec(s) {
+      const n = Math.max(0, Math.floor(Number(s) || 0));
+      return `${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;
+    }
+
+    let _dmVoiceAudio = null;
+    let _dmVoiceId = null;
+    let _dmVoiceSpeed = 1;
+    const _dmVoiceBlobMap = new Map();
+
+    function getDmVoiceBlobUrl(msgId, dataUrl) {
+      if (_dmVoiceBlobMap.has(msgId)) return _dmVoiceBlobMap.get(msgId);
+      try {
+        const parts = String(dataUrl || '').split(',');
+        const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'audio/mp4';
+        const bin = atob(parts[1] || '');
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        const url = URL.createObjectURL(new Blob([arr], { type: mime }));
+        _dmVoiceBlobMap.set(msgId, url);
+        return url;
+      } catch (e) {
+        return dataUrl;
+      }
+    }
+
+    let _zaloInboxThreads = [];
+    async function loadZaloInboxThreads() {
+      const myUid = getMyChatUid();
+      if (!myUid) return;
+      const cleanMy = String(myUid).replace(/[^a-zA-Z0-9_-]/g, '_');
+      const cfg = loadGithubConfig();
+      const owner = cfg.owner || 'dztruong35-cyber';
+      const repo = cfg.repo || 'sunnytea';
+      const token = (cfg.token || sessionAdminToken || getBuiltInGithubToken()).trim();
+      if (!owner || !repo || !token) return;
+      try {
+        const branch = await resolveRepoBranch(owner, repo, cfg.branch || 'main', token);
+        const listRes = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/chat?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, { headers: getGhHeaders(token, false) });
+        if (!listRes.ok) return;
+        const files = (await listRes.json()).filter(f => f && f.type === 'file' && f.name.startsWith('dm_') && f.name.endsWith('.json') && f.name.includes(cleanMy));
+        const threads = [];
+        for (const f of files.slice(0, 25)) {
+          try {
+            const fr = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/chat/${encodeURIComponent(f.name)}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, { headers: getGhHeaders(token, false) });
+            if (!fr.ok) continue;
+            const fj = await fr.json();
+            const parsed = JSON.parse(base64ToUtf8((fj.content || '').replace(/\n/g, '')));
+            const msgs = Array.isArray(parsed.messages) ? parsed.messages : [];
+            if (!msgs.length) continue;
+            const last = msgs[msgs.length - 1];
+            const otherUid = String(last.fromUid) === String(myUid) ? String(last.toUid) : String(last.fromUid);
+            threads.push({ fileName: f.name, otherUid, last, count: msgs.length });
+          } catch (e) {}
+        }
+        threads.sort((a, b) => new Date(b.last.createdAt || 0) - new Date(a.last.createdAt || 0));
+        _zaloInboxThreads = threads;
+        if (_zaloFriendsTab === 'inbox') renderZaloFriendsBody();
+      } catch (e) {}
+    }
+
+    function openZaloFriendsModal(tab = 'inbox') {
       _zaloFriendsTab = tab;
       const modal = document.getElementById('zaloFriendsModal');
       if (!modal) return;
       modal.classList.remove('hidden');
       renderZaloFriendsBody();
+      // Pull fresh friend requests & DM inbox from GitHub
+      if (typeof syncUsersFromGitHub === 'function') { try { syncUsersFromGitHub().then(() => { updateFriendRequestBadge(); renderZaloFriendsBody(); }); } catch (e) {} }
+      loadZaloInboxThreads();
     }
 
     function renderZaloFriendsBody() {
@@ -13002,6 +13076,35 @@ Hành động này không thể hoàn tác.`)) return;
       const friends = Array.isArray(me.friends) ? me.friends : [];
       const reqIn = Array.isArray(me.friendRequestsIn) ? me.friendRequestsIn : [];
       updateFriendRequestBadge();
+
+      if (_zaloFriendsTab === 'inbox') {
+        if (!_zaloInboxThreads.length) {
+          body.innerHTML = `<div class="py-10 text-center text-xs font-bold text-slate-400 space-y-2"><div>Chưa có cuộc trò chuyện riêng nào.</div><div class="text-[11px] font-medium">Bấm vào avatar bất kỳ ai trong Chat → <b>💬 Nhắn tin riêng</b> để bắt đầu!</div></div>`;
+          return;
+        }
+        body.innerHTML = _zaloInboxThreads.map(t => {
+          const rec = getUserRecordByUid(t.otherUid);
+          const rawName = (rec && (rec.name || rec.username)) || t.otherUid;
+          const name = (t.otherUid === 'admin_owner' || (rec && rec.role === 'admin')) ? 'Chủ Tiệm (Admin)' : (String(rawName).includes('@') ? String(rawName).split('@')[0] : rawName);
+          const role = (rec && rec.role) || (t.otherUid === 'admin_owner' ? 'admin' : 'customer');
+          const preview = t.last.recalled ? 'Tin nhắn đã thu hồi'
+            : t.last.mediaType === 'voice' ? '🎙️ Tin nhắn thoại'
+            : t.last.mediaType === 'image' ? '📷 Hình ảnh'
+            : (t.last.text || '');
+          const ts = t.last.createdAt ? new Date(t.last.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '';
+          return `<button type="button" data-zalo-open-dm="${escapeHtml(t.otherUid)}" data-dm-name="${escapeHtml(name)}" data-dm-role="${escapeHtml(role)}" class="w-full flex items-center gap-2.5 p-2.5 rounded-2xl bg-sky-50/70 hover:bg-sky-100/80 border border-sky-200/70 text-left transition active:scale-98">
+            ${getAvatarHtmlCompact(t.otherUid, name, role, 'w-11 h-11')}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-black text-slate-900 truncate">${escapeHtml(name)}</div>
+                <span class="text-[10px] font-bold text-slate-400 shrink-0">${ts}</span>
+              </div>
+              <div class="text-[11px] font-medium text-slate-600 truncate mt-0.5">${String(t.last.fromUid) === String(getMyChatUid()) ? 'Bạn: ' : ''}${escapeHtml(preview)}</div>
+            </div>
+          </button>`;
+        }).join('');
+        return;
+      }
 
       if (_zaloFriendsTab === 'friends') {
         if (!friends.length) {
@@ -13192,7 +13295,22 @@ Hành động này không thể hoàn tác.`)) return;
         return true;
       }
       if (res.status === 409) {
+        const snapshot = [..._zaloDmMessages];
         await loadZaloDmMessages();
+        const existingIds = new Set(_zaloDmMessages.map(m => m.id));
+        snapshot.forEach(m => { if (!existingIds.has(m.id)) _zaloDmMessages.push(m); });
+        const retryBody = {
+          message: `Tin nhan rieng ${fn} (retry)`,
+          content: utf8ToBase64(JSON.stringify({ pinnedId: _zaloDmPinnedId, messages: _zaloDmMessages.slice(-150) }, null, 2)),
+          branch
+        };
+        if (_zaloDmSha) retryBody.sha = _zaloDmSha;
+        const r2 = await fetch(apiUrl, { method: 'PUT', headers: getGhHeaders(token, true), body: JSON.stringify(retryBody) });
+        if (r2.ok) {
+          const j2 = await r2.json();
+          _zaloDmSha = j2.content ? j2.content.sha : _zaloDmSha;
+          return true;
+        }
       }
       return false;
     }
@@ -13249,7 +13367,24 @@ Hành động này không thể hoàn tác.`)) return;
         if (m.mediaType === 'image' && m.mediaUrl) {
           bodyHtml += `<img src="${escapeHtml(m.mediaUrl)}" alt="ảnh" data-dm-zoom="1" class="rounded-xl max-w-[215px] max-h-[260px] object-cover cursor-pointer border border-black/5" />`;
         } else if (m.mediaType === 'voice' && m.mediaUrl) {
-          bodyHtml += `<audio controls preload="metadata" src="${escapeHtml(m.mediaUrl)}" class="w-[210px] h-9 rounded-full"></audio>`;
+          const vId = escapeHtml(m.id);
+          const vDur = Number(m.voiceDuration || 4);
+          const heights = [38, 62, 48, 86, 56, 94, 42, 74, 88, 52, 98, 64, 44, 78, 58, 90, 46, 68];
+          const barsHtml = heights.map((h, i) => `<span class="vip-voice-bar" data-dm-vbar="${i}" style="height:${h}%"></span>`).join('');
+          const wrapCls = mine ? 'bg-white/15' : 'bg-sky-50/90 border border-sky-200/80';
+          const btnCls = mine ? 'bg-white text-sky-600' : 'bg-sky-600 text-white';
+          const timeCls = mine ? 'text-sky-100' : 'text-sky-700';
+          bodyHtml += `
+            <div class="vip-voice-player mt-0.5 ${wrapCls}" data-dm-vwrap="${vId}" data-dm-vmine="${mine ? '1' : '0'}" data-dm-vdur="${vDur}">
+              <button type="button" data-dm-vplay="${vId}" aria-label="Phát voice" class="w-9 h-9 rounded-full ${btnCls} flex items-center justify-center shrink-0 active:scale-90 transition font-black text-sm">▶</button>
+              <div class="flex-1 min-w-0 flex flex-col gap-1">
+                <div class="vip-voice-bars" data-dm-vseek="${vId}">${barsHtml}</div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-[10px] font-bold ${timeCls}" data-dm-vtime="${vId}">0:00 / ${formatDmSec(vDur)}</span>
+                  <button type="button" data-dm-vspeed="${vId}" class="px-1.5 py-0.5 rounded-full text-[9px] font-black ${mine ? 'bg-white/20 text-white' : 'bg-sky-100 text-sky-800'}">1x</button>
+                </div>
+              </div>
+            </div>`;
         }
         if (m.text) {
           bodyHtml += `<div class="${m.mediaUrl ? 'mt-1.5' : ''} whitespace-pre-wrap break-words">${dmFormatText(m.text)}</div>`;
@@ -13309,6 +13444,7 @@ Hành động này không thể hoàn tác.`)) return;
         text: payload.text || '',
         mediaType: payload.mediaType || 'text',
         mediaUrl: payload.mediaUrl || '',
+        voiceDuration: Number(payload.voiceDuration || 0),
         replyTo: _zaloDmReplyTo ? { ..._zaloDmReplyTo } : null,
         reactions: {},
         createdAt: new Date().toISOString(),
@@ -13336,7 +13472,8 @@ Hành động này không thể hoàn tác.`)) return;
       document.getElementById('zaloDmHeaderAvatar').innerHTML = getAvatarHtmlCompact(uid, name, role, 'w-9 h-9');
       const rank = getLiveRankForUid(uid, role);
       const hn = document.getElementById('zaloDmHeaderName');
-      hn.textContent = name || 'Thành viên';
+      const cleanName = (uid === 'admin_owner' || role === 'admin' || String(name || '').includes('@')) ? (uid === 'admin_owner' || role === 'admin' ? 'Chủ Tiệm (Admin)' : String(name || 'Thành viên').split('@')[0]) : (name || 'Thành viên');
+      hn.textContent = cleanName;
       hn.className = `text-sm font-black leading-tight truncate ${rank.id === 'supervip' || rank.id === 'diamond' || rank.id === 'admin' ? 'text-amber-200' : 'text-white'}`;
       document.getElementById('zaloDmModal')?.classList.remove('hidden');
       _zaloDmMessages = [];
@@ -13422,7 +13559,8 @@ Hành động này không thể hoàn tác.`)) return;
 
       // Friends Modal open / close / tabs
       const fModal = document.getElementById('zaloFriendsModal');
-      document.getElementById('btnChatFriendsModal')?.addEventListener('click', () => openZaloFriendsModal('friends'));
+      document.getElementById('btnChatHeaderInbox')?.addEventListener('click', () => openZaloFriendsModal('inbox'));
+      document.getElementById('btnChatFriendsModal')?.addEventListener('click', () => openZaloFriendsModal('inbox'));
       document.getElementById('btnChatFriendsQuick')?.addEventListener('click', () => openZaloFriendsModal('friends'));
       document.getElementById('btnCloseZaloFriends')?.addEventListener('click', () => fModal?.classList.add('hidden'));
       fModal?.addEventListener('click', (e) => { if (e.target === fModal) fModal.classList.add('hidden'); });
@@ -13540,7 +13678,8 @@ Hành động này không thể hoàn tác.`)) return;
           stopDmRec();
           if (blob.size < 200) { showToast('Bản ghi quá ngắn!', 'warning'); return; }
           const fr = new FileReader();
-          fr.onload = () => sendZaloDmPayload({ mediaType: 'voice', mediaUrl: fr.result, text: '' });
+          const durSec = Math.max(1, Math.round((Date.now() - _zaloDmRecStart) / 1000));
+          fr.onload = () => sendZaloDmPayload({ mediaType: 'voice', mediaUrl: fr.result, voiceDuration: durSec, text: '' });
           fr.readAsDataURL(blob);
         };
         try { rec.stop(); } catch (e) { stopDmRec(); }
@@ -13550,6 +13689,54 @@ Hành động này không thể hoàn tác.`)) return;
       if (dmList) {
         let lastDmTap = 0, lastDmId = '';
         dmList.addEventListener('click', async (e) => {
+          const vSpd = e.target.closest('[data-dm-vspeed]');
+          if (vSpd) {
+            _dmVoiceSpeed = _dmVoiceSpeed === 1 ? 1.5 : (_dmVoiceSpeed === 1.5 ? 2 : 1);
+            vSpd.textContent = _dmVoiceSpeed + 'x';
+            if (_dmVoiceAudio) _dmVoiceAudio.playbackRate = _dmVoiceSpeed;
+            return;
+          }
+          const vSeek = e.target.closest('[data-dm-vseek]');
+          if (vSeek && _dmVoiceAudio && _dmVoiceId === vSeek.dataset.dmVseek && _dmVoiceAudio.duration) {
+            const rect = vSeek.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            _dmVoiceAudio.currentTime = ratio * _dmVoiceAudio.duration;
+            return;
+          }
+          const vPlay = e.target.closest('[data-dm-vplay]');
+          if (vPlay) {
+            const vid = vPlay.dataset.dmVplay;
+            const msg = _zaloDmMessages.find(x => x.id === vid);
+            if (!msg || !msg.mediaUrl) return;
+            if (_dmVoiceId === vid && _dmVoiceAudio) {
+              if (_dmVoiceAudio.paused) _dmVoiceAudio.play().catch(() => showToast('Không phát được voice trên máy này.', 'error'));
+              else _dmVoiceAudio.pause();
+              return;
+            }
+            if (_dmVoiceAudio) { try { _dmVoiceAudio.pause(); } catch (err) {} }
+            const blobUrl = getDmVoiceBlobUrl(vid, msg.mediaUrl);
+            const audio = new Audio(blobUrl);
+            audio.preload = 'auto';
+            audio.playsInline = true;
+            audio.playbackRate = _dmVoiceSpeed;
+            _dmVoiceAudio = audio;
+            _dmVoiceId = vid;
+            const syncUi = () => {
+              const btn = dmList.querySelector(`[data-dm-vplay="${vid}"]`);
+              const tEl = dmList.querySelector(`[data-dm-vtime="${vid}"]`);
+              if (btn) btn.textContent = audio.paused ? '▶' : '⏸';
+              if (tEl) tEl.textContent = `${formatDmSec(audio.currentTime)} / ${formatDmSec(audio.duration || msg.voiceDuration || 0)}`;
+              const bars = dmList.querySelectorAll(`[data-dm-vwrap="${vid}"] .vip-voice-bar`);
+              const prog = audio.duration ? (audio.currentTime / audio.duration) : 0;
+              bars.forEach((b, idx) => b.classList.toggle('is-active', (idx / Math.max(1, bars.length)) <= prog));
+            };
+            audio.addEventListener('play', syncUi);
+            audio.addEventListener('pause', syncUi);
+            audio.addEventListener('timeupdate', syncUi);
+            audio.addEventListener('ended', () => { audio.currentTime = 0; syncUi(); });
+            audio.play().catch(() => showToast('Không phát được voice trên thiết bị này.', 'error'));
+            return;
+          }
           const zoom = e.target.closest('[data-dm-zoom]');
           if (zoom && zoom.src) {
             const lb = document.getElementById('chatMediaLightbox');
