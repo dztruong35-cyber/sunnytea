@@ -667,6 +667,120 @@
     }
     .rec-dot { animation: recPulse 1s ease-in-out infinite; }
     .chat-audio-player { height: 34px; max-width: 230px; width: 100%; border-radius: 999px; }
+    body.chat-mode-active {
+      overflow: hidden !important;
+      height: 100dvh;
+      overscroll-behavior: none;
+    }
+    body.chat-mode-active footer,
+    body.chat-mode-active #floatingContactWrap,
+    body.chat-mode-active #activeOrderFloatPill,
+    body.chat-mode-active #btnBackToTop,
+    body.chat-mode-active #stickyMiniCartBar {
+      display: none !important;
+    }
+    /* Chat Wallpapers / Themes (Zalo-style) */
+    #chatShellCard.chat-theme-default #chatMessagesList {
+      background: linear-gradient(180deg, #fffdf9 0%, #f8fafc 100%);
+    }
+    #chatShellCard.chat-theme-rose #chatMessagesList {
+      background: linear-gradient(160deg, #fff1f2 0%, #fce7f3 55%, #fff7ed 100%);
+    }
+    #chatShellCard.chat-theme-matcha #chatMessagesList {
+      background: linear-gradient(160deg, #ecfdf5 0%, #dcfce7 55%, #f0fdf4 100%);
+    }
+    #chatShellCard.chat-theme-midnight #chatMessagesList {
+      background: linear-gradient(165deg, #0f172a 0%, #1e293b 55%, #111827 100%);
+      color: #e2e8f0;
+    }
+    #chatShellCard.chat-theme-midnight #chatMessagesList .text-slate-500,
+    #chatShellCard.chat-theme-midnight #chatMessagesList .text-slate-400 {
+      color: #94a3b8 !important;
+    }
+    #chatShellCard.chat-theme-aurora #chatMessagesList {
+      background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 35%, #fae8ff 70%, #fef3c7 100%);
+    }
+    /* Floating Sticky Mini Cart Bar */
+    #stickyMiniCartBar {
+      transition: transform 0.28s cubic-bezier(.22, 1, .36, 1), opacity 0.22s ease;
+    }
+    #stickyMiniCartBar.mini-cart-hidden {
+      transform: translateY(130%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    @keyframes miniCartBump {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.035); }
+      100% { transform: scale(1); }
+    }
+    .mini-cart-bump {
+      animation: miniCartBump 0.32s ease;
+    }
+    /* Chat Font Size Controls */
+    #chatMessagesList.chat-font-sm { font-size: 12.5px; }
+    #chatMessagesList.chat-font-md { font-size: 14px; }
+    #chatMessagesList.chat-font-lg { font-size: 16px; }
+    #chatMessagesList.chat-font-lg .leading-relaxed { line-height: 1.55; }
+    /* Floating +1 cart feedback */
+    @keyframes floatPlusOne {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+      60% { opacity: 1; transform: translate(-50%, -36px) scale(1.18); }
+      100% { opacity: 0; transform: translate(-50%, -62px) scale(0.95); }
+    }
+    /* Compact Menu View Mode */
+    #productGrid.menu-compact-mode {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 0.75rem !important;
+    }
+    @media (min-width: 640px) {
+      #productGrid.menu-compact-mode {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      }
+    }
+    @media (min-width: 1024px) {
+      #productGrid.menu-compact-mode {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      }
+    }
+    #productGrid.menu-compact-mode .product-card img {
+      height: 118px !important;
+    }
+    mark.chat-hl {
+      background: #fef08a;
+      color: #713f12;
+      padding: 0 2px;
+      border-radius: 4px;
+      font-weight: 800;
+    }
+    .float-plus-one {
+      position: fixed;
+      z-index: 200;
+      pointer-events: none;
+      font-weight: 900;
+      font-size: 15px;
+      color: #ea580c;
+      text-shadow: 0 2px 8px rgba(255,255,255,0.95);
+      animation: floatPlusOne 0.75s cubic-bezier(.22,1,.36,1) forwards;
+    }
+    #chatMessagesList {
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    @keyframes chatHeartPop {
+      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+      35% { transform: translate(-50%, -70%) scale(1.35); opacity: 1; }
+      100% { transform: translate(-50%, -140%) scale(1.0); opacity: 0; }
+    }
+    .chat-heart-burst {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      font-size: 32px;
+      pointer-events: none;
+      z-index: 40;
+      animation: chatHeartPop 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
     .vip-voice-player {
       display: flex;
       align-items: center;
@@ -1030,6 +1144,48 @@
           <div id="quickReorderList" class="flex items-center gap-2.5 overflow-x-auto pb-1 no-scrollbar"></div>
         </div>
 
+        <!-- Live Social Proof & Lucky Drink Picker Bar -->
+        <div id="storeLiveProofBar" class="flex flex-wrap items-center justify-between gap-2 mb-3 px-3 py-2 rounded-2xl bg-gradient-to-r from-orange-50 via-amber-50/80 to-rose-50 border border-orange-100/90 shadow-xs">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold text-stone-700">
+            <span id="liveOpenStatusPill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">🟢 Đang mở cửa</span>
+            <span id="liveOrdersCountPill">🔥 0 đơn đã đặt</span>
+            <span id="storeProductCount" class="text-orange-700">🧋 0 món</span>
+            <button id="btnQuickFavFilter" type="button" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold transition active:scale-95">❤️ 0 thích</button>
+            <button id="btnMenuViewToggle" type="button" title="Đổi kiểu hiển thị thực đơn" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-orange-100 text-stone-700 border border-stone-200 font-extrabold transition active:scale-95">⊞ Gọn</button>
+          </div>
+          <button id="btnRandomDrink" type="button" class="px-3 py-1.5 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white text-[11px] font-extrabold shadow-xs transition active:scale-95 flex items-center gap-1 shrink-0">
+            <span>🎲</span>
+            <span>Chọn giúp tôi!</span>
+          </button>
+        </div>
+
+        <!-- Recently Viewed Strip (persisted in localStorage) -->
+        <div id="recentlyViewedStrip" class="hidden mb-3 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-stone-700 flex items-center gap-1.5">⏱️ Bạn vừa xem</span>
+            <button id="btnClearRecentlyViewed" type="button" class="text-[10px] font-bold text-stone-400 hover:text-rose-600 transition">Xóa</button>
+          </div>
+          <div id="recentlyViewedList" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <!-- Auto-computed Top 4 Best-Sellers Spotlight -->
+        <div id="topBestSellersStrip" class="hidden mb-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-rose-700 flex items-center gap-1.5">🔥 Bán chạy nhất tại quán</span>
+            <span class="text-[10px] font-bold text-stone-400">Chạm để chọn món</span>
+          </div>
+          <div id="topBestSellersList" class="flex items-stretch gap-2.5 overflow-x-auto pb-1 no-scrollbar"></div>
+        </div>
+
+        <!-- Auto-computed Hot Deals Strip (strictly real oldPrice > price items) -->
+        <div id="hotDealsStrip" class="hidden mb-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-700 flex items-center gap-1.5">⚡ Đang giảm giá hôm nay</span>
+            <span id="hotDealsCountLabel" class="text-[10px] font-bold text-amber-600">Ưu đãi thật</span>
+          </div>
+          <div id="hotDealsList" class="flex items-stretch gap-2.5 overflow-x-auto pb-1 no-scrollbar"></div>
+        </div>
+
         <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-5">
           <!-- Rendered by JS -->
         </div>
@@ -1116,7 +1272,22 @@
         <div id="customerProfileCard" class="bg-white rounded-3xl border border-orange-100 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <!-- Populated by JS -->
         </div>
-        <div class="bg-white rounded-2xl border border-orange-100 p-3 shadow-xs flex flex-col sm:flex-row gap-2.5 sm:items-center justify-between">
+                <!-- Real Customer VIP Summary Stats -->
+        <div id="myOrdersVipStats" class="grid grid-cols-3 gap-2 sm:gap-3 mb-3">
+          <div class="rounded-2xl bg-orange-50/80 border border-orange-100 px-3 py-2.5 text-center">
+            <div class="text-[10px] font-bold text-stone-500">Đơn hợp lệ</div>
+            <div id="myStatOrderCount" class="text-sm sm:text-base font-black text-orange-700 mt-0.5">0</div>
+          </div>
+          <div class="rounded-2xl bg-rose-50/80 border border-rose-100 px-3 py-2.5 text-center">
+            <div class="text-[10px] font-bold text-stone-500">Tổng đã chi</div>
+            <div id="myStatTotalSpent" class="text-sm sm:text-base font-black text-rose-600 mt-0.5 truncate">0đ</div>
+          </div>
+          <div class="rounded-2xl bg-amber-50/80 border border-amber-100 px-3 py-2.5 text-center min-w-0">
+            <div class="text-[10px] font-bold text-stone-500">Món ruột</div>
+            <div id="myStatFavDrink" class="text-[11px] sm:text-xs font-black text-amber-800 mt-1 truncate">Chưa có</div>
+          </div>
+        </div>
+<div class="bg-white rounded-2xl border border-orange-100 p-3 shadow-xs flex flex-col sm:flex-row gap-2.5 sm:items-center justify-between">
           <div class="relative flex-1 max-w-sm">
             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-xs">🔍</span>
             <input id="myOrdersSearchInput" type="text" placeholder="Tìm mã đơn (#DH...) hoặc tên món..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-orange-200 bg-orange-50/40 text-xs focus:outline-none focus:ring-2 focus:ring-orange-400" />
@@ -1136,8 +1307,8 @@
     </section>
 
     <!-- ==================== VIEW 2.5: COMMUNITY CHAT (PRO MODERN UI) ==================== -->
-    <section id="viewChat" class="hidden max-w-4xl mx-auto px-2 sm:px-6 pt-3 pb-24 sm:py-5">
-      <div class="bg-[#f8fafc] rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-lg overflow-hidden flex flex-col" style="height: calc(100dvh - 185px); min-height: 460px; max-height: 820px;">
+    <section id="viewChat" class="hidden max-w-4xl mx-auto px-1.5 sm:px-6 py-1.5 sm:py-3 w-full">
+      <div id="chatShellCard" class="bg-[#f8fafc] rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-lg overflow-hidden flex flex-col" style="height: calc(100dvh - 135px);">
         <!-- Chat Top Header (Clean Glass UI) -->
         <div class="shrink-0 px-3.5 sm:px-5 py-2.5 sm:py-3 bg-white/95 backdrop-blur-md border-b border-slate-200/80 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -1153,6 +1324,8 @@
           <div class="flex items-center gap-1.5 shrink-0">
             <button id="btnChatFilterToggle" type="button" title="Lọc Ảnh / Video / Voice / Bình chọn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition active:scale-95">☰</button>
             <button id="btnChatSearchToggle" type="button" title="Tìm tin nhắn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition active:scale-95">🔍</button>
+            <button id="btnChatThemeToggle" type="button" title="Đổi nền khung chat" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition active:scale-95">🎨</button>
+            <button id="btnChatMuteToggle" type="button" title="Bật/tắt âm báo tin nhắn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition active:scale-95">🔔</button>
             <button id="btnChatRefresh" type="button" title="Tải tin nhắn mới nhất" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs transition active:scale-95">🔄</button>
             <button id="btnChatModPanel" type="button" title="Quản lý Admin Chat, Từ cấm & Ban" class="hidden px-2.5 h-8 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-200 text-[11px] font-extrabold transition flex items-center gap-1 active:scale-95">
               <span>🛡️</span>
@@ -1166,6 +1339,35 @@
           </div>
         </div>
 
+        <!-- Chat Wallpaper / Theme Picker Popover -->
+        <div id="chatThemePopover" class="hidden shrink-0 px-3 py-2 bg-white/95 backdrop-blur-sm border-b border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-[11px] font-extrabold text-slate-600">🎨 Nền chat:</span>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" data-chat-theme="default" class="chat-theme-btn px-2.5 py-1 rounded-full text-[11px] font-bold border border-orange-200 bg-orange-50 text-orange-800 transition active:scale-95">Kem</button>
+            <button type="button" data-chat-theme="rose" class="chat-theme-btn px-2.5 py-1 rounded-full text-[11px] font-bold border border-rose-200 bg-rose-50 text-rose-800 transition active:scale-95">Hồng trà</button>
+            <button type="button" data-chat-theme="matcha" class="chat-theme-btn px-2.5 py-1 rounded-full text-[11px] font-bold border border-emerald-200 bg-emerald-50 text-emerald-800 transition active:scale-95">Matcha</button>
+            <button type="button" data-chat-theme="aurora" class="chat-theme-btn px-2.5 py-1 rounded-full text-[11px] font-bold border border-indigo-200 bg-gradient-to-r from-indigo-50 via-sky-50 to-fuchsia-50 text-indigo-800 transition active:scale-95">Cực quang</button>
+            <button type="button" data-chat-theme="midnight" class="chat-theme-btn px-2.5 py-1 rounded-full text-[11px] font-bold border border-slate-700 bg-slate-800 text-white transition active:scale-95">Tối dịu</button>
+          </div>
+          <div class="w-full flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-extrabold text-slate-600">🔤 Cỡ chữ:</span>
+              <button type="button" data-chat-font="sm" class="chat-font-btn px-2 py-0.5 rounded-full text-[10px] font-extrabold border border-slate-200 bg-slate-50 text-slate-700">Nhỏ</button>
+              <button type="button" data-chat-font="md" class="chat-font-btn px-2 py-0.5 rounded-full text-[11px] font-extrabold border border-slate-200 bg-slate-50 text-slate-700">Vừa</button>
+              <button type="button" data-chat-font="lg" class="chat-font-btn px-2 py-0.5 rounded-full text-xs font-extrabold border border-slate-200 bg-slate-50 text-slate-700">Lớn</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btnChatSetShopNotice" type="button" class="hidden px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 transition">📢 Thông báo</button>
+              <button id="btnChatExportTxt" type="button" class="hidden px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">📥 Xuất .txt</button>
+              <button id="btnChatScrollTop" type="button" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">↑ Lên đầu</button>
+            </div>
+          </div>
+          <div id="chatMiniStatsLine" class="w-full text-[10px] font-bold text-slate-500 pt-1 border-t border-slate-100/80 flex items-center justify-between">
+            <span>💬 0 tin nhắn</span>
+            <span>⭐ 0 đã lưu</span>
+          </div>
+        </div>
+
         <!-- Media & Content Filter Strip (like Zalo Group Media) -->
         <div id="chatFilterStrip" class="hidden shrink-0 px-2.5 sm:px-4 py-2 bg-white border-b border-slate-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <button type="button" data-chat-filter="all" class="chat-filter-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-sky-600 text-white transition">Tất cả</button>
@@ -1173,7 +1375,20 @@
           <button type="button" data-chat-filter="video" class="chat-filter-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-sky-50 transition">🎬 Video</button>
           <button type="button" data-chat-filter="voice" class="chat-filter-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-sky-50 transition">🎙️ Voice</button>
           <button type="button" data-chat-filter="poll" class="chat-filter-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-sky-50 transition">📊 Bình chọn</button>
-          <button type="button" id="btnChatCreatePoll" class="shrink-0 ml-auto px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-200 transition">+ Tạo bình chọn</button>
+          <button type="button" data-chat-filter="product" class="chat-filter-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-sky-50 transition">🧋 Món</button>
+          <button type="button" data-chat-filter="order" class="chat-filter-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-sky-50 transition">📦 Đơn</button>
+          <button type="button" data-chat-filter="starred" class="chat-filter-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-amber-50 transition">⭐ Đã lưu</button>
+          <button type="button" id="btnChatQuickDrinkPoll" class="shrink-0 ml-auto px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white shadow-xs transition active:scale-95">⚡ Rủ uống</button>
+          <button type="button" id="btnChatCreatePoll" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-200 transition">+ Bình chọn</button>
+        </div>
+
+        <!-- Live Shop Announcement Banner (Owner-editable, synced via settings.chatNotice) -->
+        <div id="chatShopNoticeBanner" class="hidden shrink-0 px-3.5 py-2 bg-gradient-to-r from-orange-50 via-amber-50 to-rose-50 border-b border-orange-200 flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="shrink-0 px-1.5 py-0.5 rounded-md bg-orange-500 text-white text-[10px] font-black">📢 QUÁN</span>
+            <span id="chatShopNoticeText" class="font-bold text-stone-800 truncate"></span>
+          </div>
+          <button id="btnChatEditShopNotice" type="button" class="hidden shrink-0 px-2 py-0.5 rounded-full bg-white hover:bg-orange-100 border border-orange-200 text-[10px] font-extrabold text-orange-700 transition">Sửa</button>
         </div>
 
         <!-- Pinned Message Banner -->
@@ -1188,7 +1403,14 @@
         <!-- Collapsible Search Bar -->
         <div id="chatSearchWrap" class="hidden shrink-0 px-3 py-2 bg-sky-50 border-b border-sky-100 flex items-center gap-2">
           <input id="chatSearchInput" type="text" placeholder="Tìm nội dung tin nhắn hoặc tên thành viên..." class="flex-1 px-3 py-1.5 rounded-xl border border-sky-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-sky-400" />
+          <span id="chatSearchMatchCount" class="hidden shrink-0 px-2 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">0</span>
           <button id="btnChatSearchClose" type="button" class="px-2.5 py-1.5 rounded-xl bg-white border border-sky-200 text-xs font-bold text-stone-600">Đóng</button>
+        </div>
+
+        <!-- Active Filter / Search Clear Bar -->
+        <div id="chatActiveFilterBar" class="hidden shrink-0 px-3 py-1.5 bg-sky-50/90 border-b border-sky-100 flex items-center justify-between gap-2 text-[11px]">
+          <span id="chatActiveFilterLabel" class="font-bold text-sky-900 truncate">Đang lọc tin nhắn</span>
+          <button id="btnChatClearActiveFilter" type="button" class="shrink-0 px-2.5 py-0.5 rounded-full bg-white hover:bg-sky-100 border border-sky-200 text-sky-700 font-extrabold transition">✕ Hiện tất cả</button>
         </div>
 
         <!-- Scrollable Messages Stream -->
@@ -1203,6 +1425,12 @@
           </button>
           <!-- Inline @mention autocomplete popup -->
           <div id="chatMentionPopup" class="hidden absolute bottom-1 left-2.5 right-2.5 sm:left-4 sm:right-4 max-h-44 overflow-y-auto bg-white rounded-2xl border border-sky-200 shadow-xl p-1.5 space-y-0.5 z-20"></div>
+        </div>
+
+        <!-- Live Typing Indicator -->
+        <div id="chatTypingIndicator" class="hidden shrink-0 px-3.5 py-1 bg-white/95 border-t border-slate-100 text-[11px] font-semibold text-sky-700 flex items-center gap-1.5">
+          <span class="inline-flex items-center gap-0.5"><span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-bounce" style="animation-delay:0ms"></span><span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-bounce" style="animation-delay:120ms"></span><span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-bounce" style="animation-delay:240ms"></span></span>
+          <span id="chatTypingText">Đang gõ tin nhắn...</span>
         </div>
 
         <!-- Reply Preview Strip -->
@@ -1289,26 +1517,34 @@
         </div>
 
         <!-- Clean '+' Attachment Drawer (replaces cramped 5-icon row!) -->
-        <div id="chatAttachMenu" class="hidden shrink-0 px-3 py-2.5 bg-white border-t border-slate-100 grid grid-cols-5 gap-2 text-center">
-          <button id="btnChatPickImg" type="button" class="flex flex-col items-center gap-1 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-800 transition active:scale-95">
+        <div id="chatAttachMenu" class="hidden shrink-0 px-2 py-2.5 bg-white border-t border-slate-100 flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar text-center">
+          <button id="btnChatPickImg" type="button" class="flex-1 min-w-[52px] flex flex-col items-center gap-1 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-800 transition active:scale-95">
             <span class="text-xl leading-none">📷</span>
             <span class="text-[10px] font-extrabold">Ảnh</span>
           </button>
-          <button id="btnChatPickVideo" type="button" title="Tối đa 15MB" class="flex flex-col items-center gap-1 py-2 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 transition active:scale-95">
+          <button id="btnChatPickVideo" type="button" title="Tối đa 15MB" class="flex-1 min-w-[52px] flex flex-col items-center gap-1 py-2 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 transition active:scale-95">
             <span class="text-xl leading-none">🎬</span>
             <span class="text-[10px] font-extrabold">Video</span>
           </button>
-          <button id="btnChatPickAudio" type="button" title="Gửi file âm thanh" class="flex flex-col items-center gap-1 py-2 rounded-2xl bg-violet-50 hover:bg-violet-100 text-violet-800 transition active:scale-95">
+          <button id="btnChatPickAudio" type="button" title="Gửi file âm thanh" class="flex-1 min-w-[52px] flex flex-col items-center gap-1 py-2 rounded-2xl bg-violet-50 hover:bg-violet-100 text-violet-800 transition active:scale-95">
             <span class="text-xl leading-none">🎧</span>
             <span class="text-[10px] font-extrabold">File âm</span>
           </button>
-          <button id="btnChatEmojiToggle" type="button" class="flex flex-col items-center gap-1 py-2 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 transition active:scale-95">
+          <button id="btnChatEmojiToggle" type="button" class="flex-1 min-w-[52px] flex flex-col items-center gap-1 py-2 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 transition active:scale-95">
             <span class="text-xl leading-none">😊</span>
             <span class="text-[10px] font-extrabold">Sticker</span>
           </button>
-          <button id="btnChatToggleChips" type="button" class="flex flex-col items-center gap-1 py-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition active:scale-95">
+          <button id="btnChatToggleChips" type="button" class="flex-1 min-w-[52px] flex flex-col items-center gap-1 py-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition active:scale-95">
             <span class="text-xl leading-none">⚡</span>
             <span class="text-[10px] font-extrabold">Gợi ý</span>
+          </button>
+          <button id="btnChatPickProduct" type="button" title="Gửi món từ thực đơn vào chat" class="flex-1 min-w-[52px] flex flex-col items-center gap-1 py-2 px-1 rounded-2xl bg-orange-50 hover:bg-orange-100 text-orange-800 transition active:scale-95">
+            <span class="text-xl leading-none">🧋</span>
+            <span class="text-[10px] font-extrabold">Món</span>
+          </button>
+          <button id="btnChatPickOrder" type="button" title="Gửi mã đơn hàng vào chat" class="flex-1 min-w-[52px] flex flex-col items-center gap-1 py-2 px-1 rounded-2xl bg-teal-50 hover:bg-teal-100 text-teal-800 transition active:scale-95">
+            <span class="text-xl leading-none">📦</span>
+            <span class="text-[10px] font-extrabold">Đơn</span>
           </button>
         </div>
 
@@ -1332,6 +1568,35 @@
         <button id="btnCloseChatLightbox" type="button" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white text-xl font-bold flex items-center justify-center">✕</button>
       </div>
       <img id="chatLightboxImg" src="" alt="Ảnh phóng to" class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain" />
+    </div>
+
+    <!-- Share Order Card Modal inside Chat -->
+    <div id="chatOrderPickerModal" class="hidden fixed inset-0 z-[136] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-md w-full p-4 sm:p-5 shadow-2xl border border-teal-200 flex flex-col max-h-[82vh] gap-3">
+        <div class="flex items-center justify-between gap-2 shrink-0">
+          <div>
+            <h3 class="text-base font-black text-stone-900">📦 Gửi đơn hàng vào chat</h3>
+            <p class="text-[11px] font-medium text-stone-500">Hỏi quán tình trạng đơn chỉ với 1 chạm!</p>
+          </div>
+          <button id="btnCloseChatOrderPicker" type="button" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 font-black flex items-center justify-center">×</button>
+        </div>
+        <div id="chatOrderPickerList" class="flex-1 overflow-y-auto space-y-2 pr-0.5"></div>
+      </div>
+    </div>
+
+    <!-- Share Product Card Modal inside Chat -->
+    <div id="chatProductPickerModal" class="hidden fixed inset-0 z-[136] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-md w-full p-4 sm:p-5 shadow-2xl border border-orange-200 flex flex-col max-h-[82vh] gap-3">
+        <div class="flex items-center justify-between gap-2 shrink-0">
+          <div>
+            <h3 class="text-base font-black text-stone-900">🧋 Gửi món vào chat</h3>
+            <p class="text-[11px] font-medium text-stone-500">Khách bấm là thêm thẳng vào giỏ hàng!</p>
+          </div>
+          <button id="btnCloseChatProductPicker" type="button" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 font-black flex items-center justify-center">×</button>
+        </div>
+        <input id="chatProductPickerSearch" type="search" placeholder="Tìm trà sữa, bánh tráng, mì cay..." class="shrink-0 w-full px-3.5 py-2 rounded-2xl border border-stone-200 bg-stone-50 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400" />
+        <div id="chatProductPickerList" class="flex-1 overflow-y-auto space-y-2 pr-0.5"></div>
+      </div>
     </div>
 
     <!-- Create Poll Modal (Zalo-style group poll) -->
@@ -1643,6 +1908,25 @@
             <button id="btnResetAllOrders" type="button" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition">
               🔄 Reset toàn bộ đơn
             </button>
+          </div>
+        </div>
+        <!-- Real-Data Today Business KPI Strip (Owner Dashboard) -->
+        <div id="adminTodayKpiBar" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
+          <div class="rounded-2xl bg-orange-50 border border-orange-200/80 px-3 py-2.5">
+            <div class="text-[10px] font-bold text-stone-500">Đơn hôm nay</div>
+            <div id="adminOrdKpiTodayOrders" class="text-lg font-black text-orange-700 mt-0.5">0</div>
+          </div>
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200/80 px-3 py-2.5">
+            <div class="text-[10px] font-bold text-stone-500">Doanh thu hôm nay</div>
+            <div id="adminOrdKpiTodayRevenue" class="text-lg font-black text-emerald-700 mt-0.5 truncate">0đ</div>
+          </div>
+          <div class="rounded-2xl bg-rose-50 border border-rose-200/80 px-3 py-2.5">
+            <div class="text-[10px] font-bold text-stone-500">Chờ xử lý</div>
+            <div id="adminOrdKpiPendingNow" class="text-lg font-black text-rose-600 mt-0.5">0</div>
+          </div>
+          <div class="rounded-2xl bg-sky-50 border border-sky-200/80 px-3 py-2.5">
+            <div class="text-[10px] font-bold text-stone-500">TB / đơn hôm nay</div>
+            <div id="adminOrdKpiTodayAov" class="text-lg font-black text-sky-700 mt-0.5 truncate">0đ</div>
           </div>
         </div>
         <div id="adminOrdersList" class="space-y-4">
@@ -2034,7 +2318,10 @@
   <!-- FOOTER -->
   <footer class="bg-white border-t border-orange-100 py-6 pb-20 sm:pb-6 mt-auto">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
-      <div>© 2026 <strong id="footerShopName" data-editable="settings.shopName" class="text-cocoa">Tiệm Trà Sữa & Ăn Vặt</strong> • Đặt hàng trực tuyến</div>
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <span>© 2026 <strong id="footerShopName" data-editable="settings.shopName" class="text-cocoa">Tiệm Trà Sữa & Ăn Vặt</strong> • Đặt hàng trực tuyến</span>
+        <button id="btnQuickShareStore" type="button" class="px-2.5 py-1 rounded-full bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-700 text-[11px] font-extrabold transition active:scale-95">🔗 Chia sẻ quán</button>
+      </div>
       <div id="footerShopAddr" data-editable="settings.shopAddress">Giao tận nơi hoặc nhận trực tiếp tại quán</div>
     </div>
   </footer>
@@ -2106,11 +2393,15 @@
     <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
       <div class="relative h-48 shrink-0">
         <img id="custImg" src="" alt="" class="w-full h-full object-cover" />
+        <button id="btnShareCurrentProduct" type="button" title="Chia sẻ món này" class="absolute top-3 right-14 w-9 h-9 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center text-sm font-bold backdrop-blur-sm transition active:scale-90">🔗</button>
         <button id="btnCloseCustomize" type="button" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center font-bold backdrop-blur-sm">✕</button>
       </div>
       <div class="p-5 overflow-y-auto space-y-4">
         <div>
-          <span id="custCat" class="text-[11px] font-bold uppercase tracking-wider text-orange-600 bg-orange-50 px-2.5 py-0.5 rounded-full"></span>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span id="custCat" class="text-[11px] font-bold uppercase tracking-wider text-orange-600 bg-orange-50 px-2.5 py-0.5 rounded-full"></span>
+            <button id="btnAskProductInChat" type="button" class="px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-extrabold transition active:scale-95">💬 Hỏi quán trong chat</button>
+          </div>
           <h3 id="custName" class="text-xl font-extrabold text-cocoa mt-1.5"></h3>
           <p id="custDesc" class="text-xs text-stone-500 mt-1"></p>
         </div>
@@ -2138,6 +2429,10 @@
             <button type="button" data-quick-note="Thêm tương ớt" class="px-2.5 py-1 rounded-full bg-orange-50 hover:bg-orange-100 border border-orange-200 text-[11px] font-bold text-orange-800 transition">+ Thêm tương ớt</button>
           </div>
           <input id="custNote" type="text" maxlength="160" placeholder="Ví dụ: ít ngọt, không hành, để riêng đá..." class="w-full px-3.5 py-2.5 rounded-xl border border-orange-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400" />
+          <div class="mt-2 flex items-center justify-between gap-2">
+            <button id="btnSaveDrinkPref" type="button" class="text-[11px] font-extrabold text-orange-700 hover:text-orange-800 bg-orange-50 hover:bg-orange-100 border border-orange-200 px-2.5 py-1 rounded-full transition active:scale-95">💾 Lưu làm gu mặc định</button>
+            <button id="btnClearDrinkPref" type="button" class="hidden text-[11px] font-bold text-stone-400 hover:text-rose-600 transition">Xóa gu đã lưu</button>
+          </div>
         </div>
       </div>
 
@@ -2302,7 +2597,14 @@
                 <label class="block text-xs font-bold text-stone-600">Ghi chú đơn hàng <span class="font-normal text-stone-400">(không bắt buộc)</span></label>
                 <span id="chkOrderNoteCount" class="text-[10px] font-bold text-stone-400">0/200</span>
               </div>
-              <input id="chkOrderNote" type="text" maxlength="200" placeholder="Ví dụ: Giao tới cổng sau, gọi trước 5 phút, thêm tương ớt..." class="w-full px-3 py-2 rounded-xl border border-orange-200 bg-white text-sm" />
+              <div id="chkQuickNoteChips" class="flex flex-wrap gap-1.5 mb-2">
+            <button type="button" data-chk-note="Giao tới cổng gọi em" class="px-2.5 py-1 rounded-full bg-orange-50 hover:bg-orange-100 border border-orange-200 text-[10px] font-bold text-orange-800 transition active:scale-95">📞 Tới cổng gọi</button>
+            <button type="button" data-chk-note="Để riêng đá" class="px-2.5 py-1 rounded-full bg-orange-50 hover:bg-orange-100 border border-orange-200 text-[10px] font-bold text-orange-800 transition active:scale-95">🧊 Để riêng đá</button>
+            <button type="button" data-chk-note="Ít ngọt giúp quán" class="px-2.5 py-1 rounded-full bg-orange-50 hover:bg-orange-100 border border-orange-200 text-[10px] font-bold text-orange-800 transition active:scale-95">🍬 Ít ngọt</button>
+            <button type="button" data-chk-note="Không lấy ống hút/muỗng" class="px-2.5 py-1 rounded-full bg-orange-50 hover:bg-orange-100 border border-orange-200 text-[10px] font-bold text-orange-800 transition active:scale-95">🌱 Không ống hút</button>
+            <button type="button" data-chk-note="Gọi trước 5 phút" class="px-2.5 py-1 rounded-full bg-orange-50 hover:bg-orange-100 border border-orange-200 text-[10px] font-bold text-orange-800 transition active:scale-95">⏰ Gọi trước 5p</button>
+          </div>
+          <input id="chkOrderNote" type="text" maxlength="200" placeholder="Ví dụ: Giao tới cổng sau, gọi trước 5 phút, thêm tương ớt..." class="w-full px-3 py-2 rounded-xl border border-orange-200 bg-white text-sm" />
             </div>
           </div>
         </div>
@@ -5122,7 +5424,16 @@
         renderMyOrders();
         syncOrdersFromGoogleSheet(false);
       }
+      document.body.classList.toggle('chat-mode-active', view === 'chat');
+      try { updateStickyMiniCartBar(cart.reduce((s, i) => s + i.qty, 0), getCartTotal()); } catch (e) {}
       if (view === 'chat') {
+        window.scrollTo(0, 0);
+        if (typeof adjustChatViewportHeight === 'function') {
+          requestAnimationFrame(() => {
+            adjustChatViewportHeight();
+            setTimeout(adjustChatViewportHeight, 120);
+          });
+        }
         openCommunityChatView();
       } else {
         stopCommunityChatPolling();
@@ -5182,6 +5493,54 @@
       });
       if (sortMode === 'price_asc') filtered = [...filtered].sort((a, b) => a.price - b.price);
       else if (sortMode === 'price_desc') filtered = [...filtered].sort((a, b) => b.price - a.price);
+
+      // Update Live Proof Bar & Top 4 Best-Sellers from 100% REAL store data
+      const openPill = document.getElementById('liveOpenStatusPill');
+      if (openPill) {
+        const closed = !(state.settings && state.settings.isOpen !== false);
+        openPill.className = closed
+          ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-extrabold'
+          : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold';
+        openPill.textContent = closed ? '🔴 Tạm nghỉ' : '🟢 Đang mở cửa';
+      }
+      const ordPill = document.getElementById('liveOrdersCountPill');
+      if (ordPill) {
+        const realOrders = (state.orders || []).filter(o => o && o.status !== 'cancelled').length;
+        ordPill.textContent = `🔥 ${realOrders} đơn đã đặt`;
+      }
+      const prodCountEl = document.getElementById('storeProductCount');
+      if (prodCountEl) {
+        const availTotal = (state.products || []).filter(p => p.available).length;
+        prodCountEl.textContent = (q || activeCategory !== 'Tất cả')
+          ? `🧋 Đang hiện ${filtered.length}/${availTotal} món`
+          : `🧋 ${availTotal} món tươi mỗi ngày`;
+      }
+      const bsWrap = document.getElementById('topBestSellersStrip');
+      const bsList = document.getElementById('topBestSellersList');
+      if (bsWrap && bsList && typeof computeProductSoldMap === 'function') {
+        const sMap = computeProductSoldMap();
+        const ranked = (state.products || [])
+          .filter(p => p.available && (sMap[p.id] || 0) > 0)
+          .sort((a, b) => (sMap[b.id] || 0) - (sMap[a.id] || 0))
+          .slice(0, 4);
+        if (ranked.length >= 2 && !q && activeCategory === 'Tất cả') {
+          bsWrap.classList.remove('hidden');
+          bsList.innerHTML = ranked.map((p, i) => `
+            <button type="button" data-bs-open="${escapeHtml(p.id)}" class="shrink-0 w-44 sm:w-48 flex items-center gap-2.5 p-2 rounded-2xl bg-white border border-orange-100 hover:border-orange-300 shadow-xs hover:shadow-md transition text-left active:scale-95">
+              <div class="relative w-12 h-12 rounded-xl overflow-hidden bg-orange-50 shrink-0">
+                <img src="${escapeHtml(p.image || '')}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover" loading="lazy" />
+                <span class="absolute top-0.5 left-0.5 px-1.5 py-0.2 rounded-full bg-gradient-to-r from-rose-500 to-orange-500 text-white text-[9px] font-black shadow-xs">#${i + 1}</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="text-[11px] font-extrabold text-cocoa truncate">${escapeHtml(p.name)}</div>
+                <div class="text-[10px] font-bold text-rose-600 mt-0.5">Đã bán ${sMap[p.id]}</div>
+                <div class="text-[11px] font-black text-orange-600">${fmtMoney(p.price)}</div>
+              </div>
+            </button>`).join('');
+        } else {
+          bsWrap.classList.add('hidden');
+        }
+      }
 
       if (filtered.length === 0 && !isLiveEditMode) {
         grid.innerHTML = '';
@@ -5276,6 +5635,7 @@
       if (isLiveEditMode) return;
       const p = state.products.find(x => x.id === productId);
       if (!p) return;
+      try { recordRecentlyViewedProduct(p.id); } catch (e) {}
       customizingProduct = p;
       customizeQty = 1;
       const isDrink = p.category === 'Trà sữa' || p.category === 'Trà trái cây';
@@ -5290,7 +5650,10 @@
       document.getElementById('custCat').textContent = p.category;
       document.getElementById('custName').textContent = p.name;
       document.getElementById('custDesc').textContent = p.desc || '';
-      document.getElementById('custNote').value = '';
+      const _savedPref = isDrink ? getSavedDrinkPref() : '';
+      document.getElementById('custNote').value = _savedPref;
+      const _clrPrefBtn = document.getElementById('btnClearDrinkPref');
+      if (_clrPrefBtn) _clrPrefBtn.classList.toggle('hidden', !_savedPref);
       document.getElementById('custQtyVal').value = '1';
 
       document.getElementById('custSizeOptions').innerHTML = catSizes.map((sz, idx) => `
@@ -5402,6 +5765,7 @@
         cart.push({ ...item, key });
       }
       updateCartUI();
+      try { showFloatPlusOne(sourceElForFly); } catch (e) {}
       if (sourceElForFly && item.image) {
         triggerFlyToCart(sourceElForFly, item.image);
       }
@@ -5455,6 +5819,7 @@
       const footerQtyEl = document.getElementById('cartFooterQtyLabel');
       if (footerQtyEl) footerQtyEl.textContent = totalQty > 0 ? `Tổng (${totalQty} món):` : 'Tổng:';
       updateCartVoucherGoal(totalAmt);
+      try { updateStickyMiniCartBar(totalQty, totalAmt); } catch (e) {}
       const cartSavWrap = document.getElementById('cartSavingsBanner');
       const cartSavAmt = document.getElementById('cartSavingsAmount');
       if (cartSavWrap && cartSavAmt) {
@@ -5907,6 +6272,7 @@
 
       const myValidOrders = getUserValidOrders(currentUser);
       const myTotalSpent = getUserTotalSpent(currentUser);
+      try { updateMyOrdersVipStats(myValidOrders, myTotalSpent); } catch (e) {}
       const tier = getMemberRank(myTotalSpent);
       const myPoints = getMemberPoints(myTotalSpent);
       const nextRankIdx = MEMBER_RANKS.findIndex(r => r.id === tier.id) + 1;
@@ -5954,6 +6320,7 @@
                       <div class="vip-avatar-inner bg-white">${inner}</div>
                       <span class="absolute -bottom-1 -right-1 z-10 w-6 h-6 rounded-full bg-slate-900/85 text-white text-[11px] flex items-center justify-center border-2 border-white shadow-sm">📷</span>
                     </button>
+                    ${avSrc ? `<button type="button" id="btnRemoveAvatar" class="block mx-auto mt-1 text-[10px] font-bold text-rose-500 hover:underline">Gỡ ảnh</button>` : ''}
                   </div>`;
               })()}
               <div>
@@ -6061,6 +6428,7 @@
               </div>
               <div class="flex items-center gap-3">
                 ${o.status === 'completed' ? `<button type="button" data-go-review="1" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-400 hover:text-stone-950 text-amber-800 text-xs font-extrabold transition">⭐ Đánh giá</button>` : ''}
+                <button type="button" data-copy-order-id="${escapeHtml(o.id)}" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">📋 Mã</button>
                 <button type="button" data-reorder-id="${escapeHtml(o.id)}" class="px-3 py-1.5 rounded-xl bg-orange-100 hover:bg-orange-500 hover:text-white text-orange-700 text-xs font-extrabold transition">🔁 Đặt lại</button>
                 <span class="text-base font-black text-orange-600">Tổng: ${fmtMoney(o.total)}</span>
               </div>
@@ -6115,7 +6483,7 @@
       const todayWait = todayOrders.filter(o => o.status === 'pending' || o.status === 'preparing').length;
       const elTodayDate = document.getElementById('todayDateLabel');
       if (elTodayDate) elTodayDate.textContent = new Date().toLocaleDateString('vi-VN');
-      const elTodayRev = document.getElementById('kpiTodayRevenue');
+      const elTodayRev = document.getElementById('adminOrdKpiTodayRevenue');
       if (elTodayRev) elTodayRev.textContent = fmtMoney(todayRev);
       const elTodaySub = document.getElementById('kpiTodayOrdersSub');
       if (elTodaySub) elTodaySub.textContent = `${todayOrders.length} đơn hôm nay • ${todayWait} đơn đang xử lý`;
@@ -6261,6 +6629,7 @@
     function renderAdminOrders() {
       // Summary overview strip
       const cPending = state.orders.filter(o => o.status === 'pending').length;
+      try { updateAdminTodayKpiBar(); } catch (e) {}
       const cChecking = state.orders.filter(o => o.paymentMethod === 'bank_transfer' && o.paymentStatus === 'checking').length;
       const cPrep = state.orders.filter(o => o.status === 'preparing').length;
       const cDone = state.orders.filter(o => o.status === 'completed').length;
@@ -7019,6 +7388,29 @@
         if (e.target.closest('#btnProfileLogout')) doLogout();
         if (e.target.closest('#btnChangeAvatar')) {
           document.getElementById('profileAvatarFileInput')?.click();
+        }
+        if (e.target.closest('#btnRemoveAvatar')) {
+          if (!currentUser) return;
+          currentUser.avatar = '';
+          if (currentUser.role === 'admin') {
+            state.settings.adminAvatar = '';
+            saveState();
+            updateAuthUI();
+            renderMyOrders();
+            if (typeof renderChatMessages === 'function') renderChatMessages(false);
+            showToast('Đã gỡ avatar Chủ Tiệm về mặc định.', 'info');
+            pushToGitHub(true, 'Go avatar Admin').catch(() => {});
+          } else {
+            const idx = (state.users || []).findIndex(u => String(u.id || u.username) === String(currentUser.id || currentUser.username) || (u.username && u.username === currentUser.username));
+            if (idx >= 0) state.users[idx].avatar = '';
+            saveState();
+            updateAuthUI();
+            renderMyOrders();
+            if (typeof renderChatMessages === 'function') renderChatMessages(false);
+            showToast('Đã gỡ ảnh đại diện về mặc định.', 'info');
+            upsertUserToGitHub(currentUser, 'Go avatar @' + (currentUser.username || 'user')).catch(() => {});
+          }
+          if (chatBroadcast) chatBroadcast.postMessage({ type: 'mod_update' });
         }
       });
       document.getElementById('customerProfileCard').addEventListener('change', async (e) => {
@@ -9123,7 +9515,11 @@
     }
 
     function formatChatTextWithMentions(raw) {
-      const esc = escapeHtml(raw || '');
+      let esc = escapeHtml(raw || '');
+      if (typeof chatSearchQuery === 'string' && chatSearchQuery.trim().length >= 2) {
+        const safeQ = escapeHtml(chatSearchQuery.trim()).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        esc = esc.replace(new RegExp(`(${safeQ})`, 'gi'), '<mark class="chat-hl">$1</mark>');
+      }
       const linked = esc.replace(/(https?:\/\/[^\s<>"']+)/gi, (u) => {
         const clean = u.replace(/[.,;!?)]+$/, '');
         const tail = u.slice(clean.length);
@@ -9487,7 +9883,9 @@
 
       const byFilter = chatActiveFilter === 'all'
         ? sorted
-        : sorted.filter(m => m.mediaType === chatActiveFilter);
+        : chatActiveFilter === 'starred'
+          ? sorted.filter(m => !m.recalled && isChatMsgStarred(m.id))
+          : sorted.filter(m => m.mediaType === chatActiveFilter);
       const filtered = q ? byFilter.filter(m =>
         (m.text || '').toLowerCase().includes(q) ||
         (m.senderName || '').toLowerCase().includes(q) ||
@@ -9496,21 +9894,37 @@
 
       if (filtered.length === 0) {
         wrap.innerHTML = `
-          <div class="text-center py-14 px-4">
-            <div class="text-5xl mb-2">💬</div>
-            <div class="font-extrabold text-slate-700 text-sm">${q ? 'Không tìm thấy tin nhắn nào' : 'Phòng chat còn trống!'}</div>
-            <p class="text-xs text-slate-500 mt-1">${q ? 'Thử từ khóa khác nhé!' : 'Gửi lời chào, góp ý hoặc khoe ly trà sữa đầu tiên đi nào 🧋'}</p>
+          <div class="text-center py-12 px-4 max-w-sm mx-auto">
+            <div class="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-br from-sky-100 to-orange-100 flex items-center justify-center text-3xl mb-3 shadow-xs">💬</div>
+            <div class="font-extrabold text-slate-800 text-sm">${q ? 'Không tìm thấy tin nhắn nào' : 'Chào mừng đến Cộng Đồng SunnyTea!'}</div>
+            <p class="text-xs text-slate-500 mt-1">${q ? 'Thử từ khóa khác nhé!' : 'Bắt đầu câu chuyện bằng 1 chạm bên dưới:'}</p>
+            ${!q ? `
+              <div class="mt-4 flex flex-wrap justify-center gap-2">
+                <button type="button" data-quick-msg="🧋 Chào cả nhà SunnyTea!" class="px-3 py-1.5 rounded-full bg-white border border-sky-200 hover:bg-sky-50 text-xs font-bold text-sky-800 shadow-xs transition">🧋 Chào cả nhà!</button>
+                <button type="button" data-quick-msg="🔥 Hôm nay món nào ngon nhất quán ơi?" class="px-3 py-1.5 rounded-full bg-white border border-orange-200 hover:bg-orange-50 text-xs font-bold text-orange-800 shadow-xs transition">🔥 Món nào ngon nhất?</button>
+                <button type="button" data-quick-msg="🎁 Hôm nay có mã giảm giá nào không ạ?" class="px-3 py-1.5 rounded-full bg-white border border-rose-200 hover:bg-rose-50 text-xs font-bold text-rose-800 shadow-xs transition">🎁 Hỏi mã giảm giá</button>
+              </div>` : ''}
           </div>`;
         return;
       }
 
       const isAdmin = currentUser && hasChatModPower(currentUser);
+      try { updateChatFilterAndSearchUI(filtered.length, q); } catch (e) {}
       const isOwnerAdmin = isMainAdmin(currentUser);
       const myUid = currentUser ? String(currentUser.id || currentUser.username || '') : '';
       let lastDateLabel = '';
       const html = [];
 
-      filtered.forEach(m => {
+      const isFilteringChat = (chatActiveFilter && chatActiveFilter !== 'all') || (q && q.length >= 1);
+      const visibleLimit = window.chatVisibleLimit || 50;
+      let renderSlice = filtered;
+      if (!isFilteringChat && filtered.length > visibleLimit) {
+        const hiddenCount = filtered.length - visibleLimit;
+        html.push(`<div class="flex justify-center my-2"><button type="button" data-chat-load-more="1" class="px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-sky-50 border border-sky-200 text-sky-700 text-[11px] font-extrabold shadow-xs transition active:scale-95">↑ Xem thêm ${Math.min(50, hiddenCount)} tin cũ (còn ${hiddenCount})</button></div>`);
+        renderSlice = filtered.slice(-visibleLimit);
+      }
+
+      renderSlice.forEach(m => {
         const dLbl = formatChatDateGroup(m.createdAt);
         if (dLbl && dLbl !== lastDateLabel) {
           lastDateLabel = dLbl;
@@ -9519,9 +9933,31 @@
         const isMine = !!(myUid && String(m.userId || '') === myUid);
         const canDelete = isMine || isAdmin;
         const isAdmMsg = m.senderRole === 'admin';
-        const isSuperVipMsg = !isAdmMsg && m.senderRankId === 'sieuvip';
-        const isDiamondMsg = !isAdmMsg && m.senderRankId === 'kimcuong';
         const matchedUser = !isAdmMsg ? (state.users || []).find(u => String(u.id || u.username) === String(m.userId) || (m.username && u.username === m.username)) : null;
+        const liveUserObj = matchedUser || (isMine ? currentUser : null);
+        // Resolve LIVE rank (fixes old messages showing plain name/avatar when user later leveled up or orders loaded later!)
+        let liveRankId = m.senderRankId || 'dong';
+        if (!isAdmMsg) {
+          if (liveUserObj && typeof getUserTotalSpent === 'function' && typeof getMemberRank === 'function') {
+            liveRankId = getMemberRank(getUserTotalSpent(liveUserObj)).id || liveRankId;
+          }
+          // Fallback: if any newer message from this exact user has a higher rank, inherit it consistently
+          if (liveRankId !== 'sieuvip') {
+            const rankOrder = { dong: 0, bac: 1, vang: 2, kimcuong: 3, sieuvip: 4 };
+            let best = rankOrder[liveRankId] || 0;
+            for (let ri = 0; ri < chatMessages.length; ri++) {
+              const cm = chatMessages[ri];
+              if (!cm || cm.senderRole === 'admin') continue;
+              const sameUser = (m.userId && String(cm.userId) === String(m.userId)) || (m.username && cm.username && cm.username === m.username);
+              if (sameUser && cm.senderRankId && (rankOrder[cm.senderRankId] || 0) > best) {
+                best = rankOrder[cm.senderRankId];
+                liveRankId = cm.senderRankId;
+              }
+            }
+          }
+        }
+        const isSuperVipMsg = !isAdmMsg && liveRankId === 'sieuvip';
+        const isDiamondMsg = !isAdmMsg && liveRankId === 'kimcuong';
         const avatarImg = isAdmMsg
           ? (state.settings?.adminAvatar || m.senderAvatar || '')
           : ((matchedUser && matchedUser.avatar) || (isMine && currentUser && currentUser.avatar) || m.senderAvatar || '');
@@ -9552,7 +9988,60 @@
         }
 
         let mediaHtml = '';
-        if (m.mediaType === 'poll' && m.poll && Array.isArray(m.poll.options)) {
+        if (m.mediaType === 'order' && m.order && m.order.id) {
+          const mo = m.order;
+          const liveOrder = (state.orders || []).find(x => String(x.id) === String(mo.id)) || mo;
+          const stRaw = String(liveOrder.status || mo.status || 'Chờ xử lý');
+          const stCls = stRaw.includes('Hoàn') ? 'bg-emerald-100 text-emerald-800'
+            : stRaw.includes('Hủy') ? 'bg-rose-100 text-rose-700'
+            : stRaw.includes('Giao') || stRaw.includes('Sẵn') ? 'bg-sky-100 text-sky-800'
+            : 'bg-amber-100 text-amber-800';
+          const itemsArr = Array.isArray(liveOrder.items) ? liveOrder.items : (Array.isArray(mo.items) ? mo.items : []);
+          const itemCount = itemsArr.reduce((s, it) => s + Number(it.qty || 1), 0) || Number(mo.itemCount || 1);
+          const previewNames = itemsArr.slice(0, 2).map(it => it.name || it.productName || 'Món').join(', ') || mo.preview || '';
+          const totalAmt = Number(liveOrder.total || mo.total || 0);
+          mediaHtml = `
+            <div class="mt-1 p-3 rounded-2xl bg-white text-stone-900 border ${isMine ? 'border-white/40' : 'border-teal-200'} shadow-sm min-w-[225px] max-w-[275px] space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-black text-teal-800">📦 Đơn #${escapeHtml(mo.id)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${stCls}">${escapeHtml(stRaw)}</span>
+              </div>
+              <div class="text-[11px] font-semibold text-stone-600 line-clamp-2">${itemCount} món${previewNames ? ' • ' + escapeHtml(previewNames) : ''}</div>
+              <div class="flex items-center justify-between pt-1 border-t border-stone-100">
+                <span class="text-xs font-black text-rose-600">${fmtMoney(totalAmt)}</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-chat-order-copy="${escapeHtml(mo.id)}" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-[10px] font-extrabold">📋 Mã</button>
+                  <button type="button" data-chat-order-view="${escapeHtml(mo.id)}" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[10px] font-extrabold">Xem đơn</button>
+                </div>
+              </div>
+            </div>`;
+        } else if (m.mediaType === 'product' && m.product && m.product.id) {
+          const mp = m.product;
+          const liveProd = (state.products || []).find(x => x.id === mp.id) || mp;
+          const imgSrc = liveProd.image || mp.image || '';
+          const pPrice = Number(liveProd.price || mp.price || 0);
+          const pOld = Number(liveProd.oldPrice || mp.oldPrice || 0);
+          const pCat = liveProd.category || mp.category || 'Thực đơn';
+          const outStock = liveProd.available === false;
+          mediaHtml = `
+            <div class="mt-1 p-2.5 rounded-2xl bg-white text-stone-900 border ${isMine ? 'border-white/40' : 'border-orange-200'} shadow-sm min-w-[220px] max-w-[270px]">
+              <div class="flex gap-2.5 items-center">
+                ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(liveProd.name || mp.name || '')}" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-stone-100" />` : `<div class="w-16 h-16 rounded-xl bg-orange-50 flex items-center justify-center text-2xl shrink-0">🧋</div>`}
+                <div class="min-w-0 flex-1">
+                  <div class="text-[10px] font-extrabold text-orange-600 truncate">${escapeHtml(pCat)}</div>
+                  <div class="text-xs font-black text-stone-900 leading-snug line-clamp-2">${escapeHtml(liveProd.name || mp.name || 'Món SunnyTea')}</div>
+                  <div class="flex items-baseline gap-1.5 mt-0.5">
+                    <span class="text-xs font-black text-rose-600">${fmtMoney(pPrice)}</span>
+                    ${pOld > pPrice ? `<span class="text-[10px] line-through text-stone-400">${fmtMoney(pOld)}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="mt-2 flex gap-1.5">
+                <button type="button" data-chat-prod-view="${escapeHtml(mp.id)}" class="flex-1 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-[11px] font-extrabold transition active:scale-95">Xem món</button>
+                <button type="button" data-chat-prod-add="${escapeHtml(mp.id)}" ${outStock ? 'disabled' : ''} class="flex-1 py-1.5 rounded-xl ${outStock ? 'bg-stone-200 text-stone-400 cursor-not-allowed' : 'bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white shadow-xs'} text-[11px] font-black transition active:scale-95">${outStock ? 'Hết món' : '🛒 Thêm'}</button>
+              </div>
+            </div>`;
+        } else if (m.mediaType === 'poll' && m.poll && Array.isArray(m.poll.options)) {
           const totalVotes = m.poll.options.reduce((s, o) => s + (Array.isArray(o.votes) ? o.votes.length : 0), 0);
           mediaHtml = `
             <div class="mt-1 p-3 rounded-2xl ${isMine ? 'bg-white/15 border border-white/25' : 'bg-sky-50/90 border border-sky-200'} space-y-2 min-w-[210px] sm:min-w-[260px]">
@@ -9665,6 +10154,7 @@
               <div class="chat-msg-actions hidden flex flex-wrap items-center gap-1 mt-1 px-1" data-chat-actions="${escapeHtml(m.id)}">
                 ${!m.recalled ? `<button type="button" data-chat-reply="${escapeHtml(m.id)}" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-600 shadow-xs">↩ Trả lời</button>` : ''}
                 ${!m.recalled ? `<button type="button" data-chat-react-open="${escapeHtml(m.id)}" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] text-slate-600 shadow-xs">😊</button>` : ''}
+                ${(!m.recalled) ? `<button type="button" data-chat-star="${escapeHtml(m.id)}" class="px-2 py-0.5 rounded-full ${isChatMsgStarred(m.id) ? 'bg-amber-100 border-amber-300 text-amber-800 font-bold' : 'bg-white border-slate-200 text-slate-600'} border text-[10px] shadow-xs">${isChatMsgStarred(m.id) ? '⭐ Đã lưu' : '☆ Lưu'}</button>` : ''}
                 ${(!m.recalled && m.text) ? `<button type="button" data-chat-copy="${escapeHtml(m.id)}" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] text-slate-600 shadow-xs">📋</button>` : ''}
                 ${(!m.recalled && isMine && m.text && m.mediaType !== 'sticker') ? `<button type="button" data-chat-edit="${escapeHtml(m.id)}" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] text-slate-600 shadow-xs">✏️ Sửa</button>` : ''}
                 ${(!m.recalled && (isMine || isAdmin)) ? `<button type="button" data-chat-recall="${escapeHtml(m.id)}" class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-bold text-amber-800 shadow-xs">↩️ Thu hồi</button>` : ''}
@@ -9745,7 +10235,7 @@
           const fromOthers = newestIncoming.filter(x => String(x.userId || '') !== myUidNow);
           if (fromOthers.length > 0) {
             if (activeView === 'chat') {
-              playPopSound();
+              if (!isChatMuted()) playPopSound();
             } else {
               chatUnreadCount += fromOthers.length;
               updateChatUnreadBadges();
@@ -10003,6 +10493,42 @@
         pop.innerHTML = names.map(n => `<button type="button" data-mention-pick="${escapeHtml(n)}" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-sky-50 text-xs font-bold text-slate-700">@${escapeHtml(n)}</button>`).join('');
         pop.classList.remove('hidden');
       });
+      let _lastTypingPing = 0;
+      document.getElementById('chatTextInput')?.addEventListener('input', (e) => {
+        const el = e.target;
+        el.style.height = 'auto';
+        el.style.height = Math.min(96, el.scrollHeight) + 'px';
+        if (chatBroadcast && currentUser && el.value.trim().length > 0 && Date.now() - _lastTypingPing > 1800) {
+          _lastTypingPing = Date.now();
+          chatBroadcast.postMessage({
+            type: 'typing',
+            uid: String(currentUser.id || currentUser.username || ''),
+            name: currentUser.fullName || currentUser.username || 'Khách'
+          });
+        }
+      });
+      document.getElementById('chatComposerForm')?.addEventListener('submit', () => {
+        const el = document.getElementById('chatTextInput');
+        if (el) setTimeout(() => { el.style.height = 'auto'; }, 0);
+      });
+      const subEl = document.getElementById('chatSubtitle');
+      if (subEl) {
+        subEl.style.cursor = 'pointer';
+        subEl.title = 'Bấm để xem thành viên đang hoạt động';
+        subEl.addEventListener('click', () => {
+          const members = new Map();
+          chatMessages.forEach(m => {
+            if (!m || !m.senderName) return;
+            const k = String(m.userId || m.senderName);
+            const isAdm = m.senderRole === 'admin';
+            const prev = members.get(k);
+            if (!prev || isAdm) members.set(k, { name: m.senderName, isAdm, rank: m.senderRankId });
+          });
+          if (members.size === 0) { showToast('Chưa có thành viên nào nhắn tin.', 'info'); return; }
+          const list = Array.from(members.values()).map(u => `${u.isAdm ? '👑 ' : (u.rank === 'sieuvip' ? '🌟 ' : (u.rank === 'kimcuong' ? '💎 ' : '• '))}${u.name}`).join('  |  ');
+          showToast(`👥 Thành viên (${members.size}): ${list}`, 'info');
+        });
+      }
       document.getElementById('chatMentionPopup')?.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-mention-pick]');
         if (!btn) return;
@@ -10159,7 +10685,7 @@
           if (ab) ab.textContent = '+';
         });
       });
-      document.getElementById('chatMessagesWrap')?.addEventListener('click', (e) => {
+      document.getElementById('chatMessagesList')?.addEventListener('click', (e) => {
         const retryBtn = e.target.closest('[data-chat-retry]');
         if (retryBtn) {
           const msg = chatMessages.find(x => x.id === retryBtn.dataset.chatRetry);
@@ -10209,7 +10735,7 @@
 
       // Swipe-to-Reply gesture (smooth rubber-band swipe right/left like Zalo & Telegram!)
       (function initChatSwipeReply() {
-        const wrap = document.getElementById('chatMessagesWrap');
+        const wrap = document.getElementById('chatMessagesList');
         if (!wrap) return;
         let sx = 0, sy = 0, activeBubble = null, activeId = null, swiping = false;
         wrap.addEventListener('touchstart', (e) => {
@@ -10250,7 +10776,7 @@
                 text: msg.text || (msg.mediaType === 'image' ? '[Hình ảnh]' : msg.mediaType === 'video' ? '[Video]' : msg.mediaType === 'voice' ? '[Tin nhắn thoại]' : '[Đính kèm]')
               };
               const bar = document.getElementById('chatReplyBar');
-              const sn = document.getElementById('chatReplyName');
+              const sn = document.getElementById('chatReplySender');
               const st = document.getElementById('chatReplySnippet');
               if (sn) sn.textContent = chatReplyTarget.senderName;
               if (st) st.textContent = chatReplyTarget.text;
@@ -10264,6 +10790,104 @@
           swiping = false;
         }, { passive: true });
       })();
+
+      function adjustChatViewportHeight() {
+        if (activeView !== 'chat') return;
+        const shell = document.getElementById('chatShellCard');
+        if (!shell) return;
+        const rect = shell.getBoundingClientRect();
+        const vh = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : window.innerHeight;
+        const topOffset = Math.max(0, rect.top);
+        const h = Math.max(260, Math.floor(vh - topOffset - 8));
+        shell.style.height = h + 'px';
+        const wrap = document.getElementById('chatMessagesList');
+        if (wrap && (wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight) < 120) {
+          wrap.scrollTop = wrap.scrollHeight;
+        }
+      }
+      window.addEventListener('resize', adjustChatViewportHeight);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', adjustChatViewportHeight);
+      }
+
+      // Visual ❤️ burst on double-tap/double-click any chat bubble
+      (function initHeartBurst() {
+        const list = document.getElementById('chatMessagesList');
+        if (!list) return;
+        let lastTapTime = 0, lastTapId = null;
+        const burst = (bubble) => {
+          const h = document.createElement('span');
+          h.className = 'chat-heart-burst';
+          h.textContent = '❤️';
+          bubble.appendChild(h);
+          setTimeout(() => h.remove(), 680);
+        };
+        list.addEventListener('touchend', (e) => {
+          const b = e.target.closest('[data-chat-bubble]');
+          if (!b || e.target.closest('[data-voice-play], [data-voice-seek], [data-voice-speed], button, a, video')) return;
+          const now = Date.now();
+          const id = b.dataset.chatBubble;
+          if (lastTapId === id && now - lastTapTime < 280) {
+            burst(b);
+            lastTapTime = 0;
+            lastTapId = null;
+          } else {
+            lastTapTime = now;
+            lastTapId = id;
+          }
+        }, { passive: true });
+      })();
+
+      // 1-tap Copy Order ID handler
+      document.getElementById('customerOrdersList')?.addEventListener('click', (e) => {
+        const cb = e.target.closest('[data-copy-order-id]');
+        if (!cb) return;
+        const code = '#' + cb.dataset.copyOrderId;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(() => showToast(`📋 Đã copy mã đơn ${code}!`, 'success')).catch(() => showToast(`Mã đơn: ${code}`, 'info'));
+        } else {
+          showToast(`Mã đơn: ${code}`, 'info');
+        }
+      });
+
+      // 1-tap Share Shop link (Web Share API on mobile, clipboard fallback on desktop)
+      document.getElementById('btnQuickShareStore')?.addEventListener('click', async () => {
+        const url = location.origin + location.pathname;
+        const title = (state.settings && state.settings.shopName) || 'SunnyTea';
+        if (navigator.share) {
+          try { await navigator.share({ title, text: `Đặt trà sữa & ăn vặt ngon tại ${title}!`, url }); return; } catch (e) {}
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try { await navigator.clipboard.writeText(url); showToast('🔗 Đã copy link quán — gửi bạn bè ngay nhé!', 'success'); return; } catch (e) {}
+        }
+        showToast('Link quán: ' + url, 'info');
+      });
+
+      // Wire quick-msg icebreaker pills inside empty chat welcome card
+      document.getElementById('chatMessagesList')?.addEventListener('click', (e) => {
+        const qBtn = e.target.closest('[data-quick-msg]');
+        if (!qBtn) return;
+        const inp = document.getElementById('chatTextInput');
+        if (!inp) return;
+        if (!currentUser) { openAuthModal('login'); return; }
+        inp.value = qBtn.dataset.quickMsg || '';
+        inp.focus();
+        inp.dispatchEvent(new Event('input'));
+      });
+
+      // Lucky Random Drink Picker ('Chọn giúp tôi!')
+      document.getElementById('btnRandomDrink')?.addEventListener('click', () => {
+        const pool = (state.products || []).filter(p => p.available);
+        if (pool.length === 0) { showToast('Hiện chưa có món khả dụng!', 'info'); return; }
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        showToast(`🎲 Hôm nay thử ngay: ${pick.name}!`, 'success');
+        if (typeof openProductModal === 'function') openProductModal(pick.id);
+      });
+      document.getElementById('topBestSellersList')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-bs-open]');
+        if (!btn) return;
+        if (typeof openProductModal === 'function') openProductModal(btn.dataset.bsOpen);
+      });
 
       // Prevent iOS Safari pinch/double-tap zoom
       document.addEventListener('gesturestart', (e) => { e.preventDefault(); }, { passive: false });
@@ -10396,7 +11020,7 @@
         }
       }
 
-      document.getElementById('chatMessagesWrap')?.addEventListener('click', (e) => {
+      document.getElementById('chatMessagesList')?.addEventListener('click', (e) => {
         const speedBtn = e.target.closest('[data-voice-speed]');
         if (speedBtn) {
           const id = speedBtn.dataset.voiceSpeed;
@@ -11127,7 +11751,7 @@
       // INSTANT 0ms UI + sound + same-device broadcast!
       chatMessages.push(msgObj);
       renderChatMessages(true);
-      playPopSound();
+      if (!isChatMuted()) playPopSound();
       if (chatBroadcast) chatBroadcast.postMessage({ type: 'new_msg', msg: { ...msgObj, _sending: false } });
 
       // Upload to GitHub asynchronously without freezing the composer or re-rendering all images/videos!
@@ -11336,6 +11960,15 @@ Hành động này không thể hoàn tác.`)) return;
             }
             saveChatCache();
             renderChatMessages(false);
+          } else if (d.type === 'typing' && d.uid && (!currentUser || String(currentUser.id || currentUser.username || '') !== d.uid)) {
+            const bar = document.getElementById('chatTypingIndicator');
+            const txt = document.getElementById('chatTypingText');
+            if (bar && txt) {
+              txt.textContent = `${d.name || 'Ai đó'} đang gõ...`;
+              bar.classList.remove('hidden');
+              clearTimeout(window._chatTypingHideTimer);
+              window._chatTypingHideTimer = setTimeout(() => bar.classList.add('hidden'), 2600);
+            }
           } else if (d.type === 'mod_update') {
             syncChatComposerAuthUI();
             renderChatMessages(false);
@@ -11558,6 +12191,838 @@ Hành động này không thể hoàn tác.`)) return;
       });
     }
 
+    // ==================== ROUND 42: FLAGSHIP CHAT & STOREFRONT ====================
+    const CHAT_THEME_KEY = 'sunnytea_chat_theme';
+    const CHAT_MUTE_KEY = 'sunnytea_chat_muted';
+    const CHAT_STAR_KEY = 'sunnytea_chat_starred';
+    const RECENT_PROD_KEY = 'sunnytea_recent_products';
+
+    function isChatMuted() {
+      try { return localStorage.getItem(CHAT_MUTE_KEY) === '1'; } catch (e) { return false; }
+    }
+    function setChatMuted(val) {
+      try { localStorage.setItem(CHAT_MUTE_KEY, val ? '1' : '0'); } catch (e) {}
+      const btn = document.getElementById('btnChatMuteToggle');
+      if (btn) {
+        btn.textContent = val ? '🔇' : '🔔';
+        btn.title = val ? 'Đang tắt âm báo chat (bấm để bật)' : 'Bật/tắt âm báo tin nhắn';
+      }
+    }
+
+    function getChatStarredSet() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(CHAT_STAR_KEY) || '[]');
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (e) { return new Set(); }
+    }
+    function isChatMsgStarred(id) {
+      if (!id) return false;
+      return getChatStarredSet().has(String(id));
+    }
+    function toggleChatMsgStar(id) {
+      if (!id) return false;
+      const s = getChatStarredSet();
+      const key = String(id);
+      let starred = false;
+      if (s.has(key)) { s.delete(key); starred = false; }
+      else { s.add(key); starred = true; }
+      try { localStorage.setItem(CHAT_STAR_KEY, JSON.stringify([...s].slice(-120))); } catch (e) {}
+      return starred;
+    }
+
+    function applyChatTheme(themeId) {
+      const valid = ['default', 'rose', 'matcha', 'aurora', 'midnight'];
+      const t = valid.includes(themeId) ? themeId : 'default';
+      try { localStorage.setItem(CHAT_THEME_KEY, t); } catch (e) {}
+      const card = document.getElementById('chatShellCard');
+      if (!card) return;
+      valid.forEach(k => card.classList.remove('chat-theme-' + k));
+      card.classList.add('chat-theme-' + t);
+      document.querySelectorAll('.chat-theme-btn').forEach(b => {
+        const active = b.dataset.chatTheme === t;
+        b.classList.toggle('ring-2', active);
+        b.classList.toggle('ring-sky-500', active);
+        b.classList.toggle('scale-105', active);
+      });
+    }
+
+    function getRecentlyViewedIds() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(RECENT_PROD_KEY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+    function recordRecentlyViewedProduct(productId) {
+      if (!productId) return;
+      const ids = getRecentlyViewedIds().filter(id => id !== productId);
+      ids.unshift(productId);
+      try { localStorage.setItem(RECENT_PROD_KEY, JSON.stringify(ids.slice(0, 8))); } catch (e) {}
+      renderRecentlyViewedStrip();
+    }
+    function renderRecentlyViewedStrip() {
+      const strip = document.getElementById('recentlyViewedStrip');
+      const list = document.getElementById('recentlyViewedList');
+      if (!strip || !list) return;
+      const ids = getRecentlyViewedIds();
+      const prods = ids
+        .map(id => (state.products || []).find(p => p.id === id))
+        .filter(Boolean)
+        .slice(0, 6);
+      if (!prods.length) {
+        strip.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+      strip.classList.remove('hidden');
+      list.innerHTML = prods.map(p => `
+        <button type="button" data-recent-prod="${escapeHtml(p.id)}" class="shrink-0 flex items-center gap-2 pl-1.5 pr-2.5 py-1.5 rounded-2xl bg-white hover:bg-orange-50 border border-stone-200/80 shadow-xs transition active:scale-95 max-w-[190px] text-left">
+          ${p.image
+            ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="w-9 h-9 rounded-xl object-cover shrink-0 border border-stone-100" />`
+            : `<span class="w-9 h-9 rounded-xl bg-orange-50 flex items-center justify-center text-base shrink-0">🧋</span>`}
+          <div class="min-w-0">
+            <div class="text-[11px] font-extrabold text-stone-800 truncate">${escapeHtml(p.name)}</div>
+            <div class="text-[10px] font-black text-rose-600">${fmtMoney(p.price)}</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function updateStickyMiniCartBar(totalQty, totalAmt) {
+      const bar = document.getElementById('stickyMiniCartBar');
+      if (!bar) return;
+      const onStore = (typeof activeView === 'undefined' ? true : activeView === 'store');
+      const shouldShow = onStore && totalQty > 0;
+      bar.classList.toggle('mini-cart-hidden', !shouldShow);
+      if (!shouldShow) return;
+
+      const qtyEl = document.getElementById('miniCartQtyBadge');
+      const totalEl = document.getElementById('miniCartTotalText');
+      const goalEl = document.getElementById('miniCartGoalText');
+      const fillEl = document.getElementById('miniCartProgressFill');
+      if (qtyEl) qtyEl.textContent = String(totalQty);
+      if (totalEl) totalEl.textContent = fmtMoney(totalAmt);
+
+      const minDeliv = 100000;
+      const pct = Math.min(100, Math.round((totalAmt / minDeliv) * 100));
+      if (fillEl) fillEl.style.width = pct + '%';
+      if (goalEl) {
+        if (totalAmt >= minDeliv) {
+          goalEl.textContent = '🎉 Đã đủ mức giao tận nơi!';
+        } else {
+          goalEl.textContent = `Thêm ${fmtMoney(minDeliv - totalAmt)} nữa để giao tận nơi`;
+        }
+      }
+      bar.classList.remove('mini-cart-bump');
+      void bar.offsetWidth;
+      bar.classList.add('mini-cart-bump');
+    }
+
+    function updateAdminTodayKpiBar() {
+      const ordEl = document.getElementById('adminOrdKpiTodayOrders');
+      const revEl = document.getElementById('adminOrdKpiTodayRevenue');
+      const pendEl = document.getElementById('adminOrdKpiPendingNow');
+      const aovEl = document.getElementById('adminOrdKpiTodayAov');
+      if (!ordEl && !revEl) return;
+
+      const todayStr = new Date().toDateString();
+      const all = Array.isArray(state.orders) ? state.orders : [];
+      const todayValid = all.filter(o => {
+        if (!o || o.status === 'cancelled') return false;
+        const d = new Date(o.createdAt);
+        return !isNaN(d.getTime()) && d.toDateString() === todayStr;
+      });
+      const todayRev = todayValid.reduce((s, o) => s + (Number(o.total) || 0), 0);
+      const pendingAll = all.filter(o => o && o.status === 'pending').length;
+      const aov = todayValid.length ? Math.round(todayRev / todayValid.length) : 0;
+
+      if (ordEl) ordEl.textContent = String(todayValid.length);
+      if (revEl) revEl.textContent = fmtMoney(todayRev);
+      if (pendEl) {
+        pendEl.textContent = String(pendingAll);
+        pendEl.className = pendingAll > 0
+          ? 'text-lg font-black text-rose-600 mt-0.5 animate-pulse'
+          : 'text-lg font-black text-emerald-700 mt-0.5';
+      }
+      if (aovEl) aovEl.textContent = fmtMoney(aov);
+    }
+
+    const DRINK_PREF_KEY = 'sunnytea_drink_pref';
+    function getSavedDrinkPref() {
+      try { return localStorage.getItem(DRINK_PREF_KEY) || ''; } catch (e) { return ''; }
+    }
+    function setSavedDrinkPref(val) {
+      try {
+        const clean = String(val || '').trim().slice(0, 160);
+        if (clean) localStorage.setItem(DRINK_PREF_KEY, clean);
+        else localStorage.removeItem(DRINK_PREF_KEY);
+      } catch (e) {}
+    }
+
+    function updateMyOrdersVipStats(validOrders, totalSpent) {
+      const cntEl = document.getElementById('myStatOrderCount');
+      const amtEl = document.getElementById('myStatTotalSpent');
+      const favEl = document.getElementById('myStatFavDrink');
+      if (cntEl) cntEl.textContent = String((validOrders || []).length);
+      if (amtEl) amtEl.textContent = fmtMoney(totalSpent || 0);
+      if (favEl) {
+        const counts = {};
+        (validOrders || []).forEach(o => {
+          (o.items || []).forEach(it => {
+            const nm = it && (it.name || it.productName);
+            if (!nm) return;
+            counts[nm] = (counts[nm] || 0) + (Number(it.qty) || 1);
+          });
+        });
+        const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+        favEl.textContent = top ? `${top[0]} (${top[1]}x)` : 'Chưa có';
+        favEl.title = top ? `${top[0]} — đã đặt ${top[1]} lần` : '';
+      }
+    }
+
+    function renderChatShopNotice() {
+      const banner = document.getElementById('chatShopNoticeBanner');
+      const txtEl = document.getElementById('chatShopNoticeText');
+      const editBtn = document.getElementById('btnChatEditShopNotice');
+      const setBtn = document.getElementById('btnChatSetShopNotice');
+      const isOwner = typeof isOwnerAdminUser === 'function' ? isOwnerAdminUser() : (typeof isAdminUser === 'function' ? isAdminUser() : false);
+      if (setBtn) setBtn.classList.toggle('hidden', !isOwner);
+      if (editBtn) editBtn.classList.toggle('hidden', !isOwner);
+      const notice = (state.settings && state.settings.chatNotice) ? String(state.settings.chatNotice).trim() : '';
+      if (!banner || !txtEl) return;
+      if (!notice) {
+        banner.classList.add('hidden');
+        return;
+      }
+      txtEl.textContent = notice;
+      banner.classList.remove('hidden');
+    }
+
+    function promptEditChatShopNotice() {
+      const cur = (state.settings && state.settings.chatNotice) ? String(state.settings.chatNotice) : '';
+      const next = prompt('Nhập thông báo quán hiển thị trên đầu Chat (để trống để ẩn):', cur);
+      if (next === null) return;
+      if (!state.settings) state.settings = {};
+      state.settings.chatNotice = next.trim();
+      saveState();
+      renderChatShopNotice();
+      if (typeof pushToGitHub === 'function') {
+        try { pushToGitHub(); } catch (e) {}
+      }
+      showToast(state.settings.chatNotice ? '📢 Đã cập nhật thông báo quán!' : 'Đã ẩn thông báo quán', 'success');
+    }
+
+    function updateChatFilterAndSearchUI(matchCount, q) {
+      const badge = document.getElementById('chatSearchMatchCount');
+      if (badge) {
+        if (q && q.length >= 1) {
+          badge.classList.remove('hidden');
+          badge.textContent = `${matchCount} kết quả`;
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+      const bar = document.getElementById('chatActiveFilterBar');
+      const lbl = document.getElementById('chatActiveFilterLabel');
+      if (!bar || !lbl) return;
+      const isFiltered = (chatActiveFilter && chatActiveFilter !== 'all') || (q && q.length >= 1);
+      bar.classList.toggle('hidden', !isFiltered);
+      if (!isFiltered) return;
+      const filterNames = {
+        image: '📷 Ảnh', video: '🎬 Video', voice: '🎙️ Voice',
+        poll: '📊 Bình chọn', product: '🧋 Món', order: '📦 Đơn', starred: '⭐ Đã lưu'
+      };
+      const parts = [];
+      if (chatActiveFilter && chatActiveFilter !== 'all') parts.push(filterNames[chatActiveFilter] || chatActiveFilter);
+      if (q) parts.push(`"${q}"`);
+      lbl.textContent = `Đang lọc: ${parts.join(' • ')} (${matchCount} tin)`;
+    }
+
+    function applyMenuDensity(mode) {
+      const compact = mode === 'compact';
+      try { localStorage.setItem('sunnytea_menu_density', compact ? 'compact' : 'normal'); } catch (e) {}
+      const grid = document.getElementById('productGrid');
+      const btn = document.getElementById('btnMenuViewToggle');
+      if (grid) grid.classList.toggle('menu-compact-mode', compact);
+      if (btn) btn.textContent = compact ? '⊟ Lớn' : '⊞ Gọn';
+    }
+
+    function renderHotDealsStrip() {
+      const strip = document.getElementById('hotDealsStrip');
+      const list = document.getElementById('hotDealsList');
+      const label = document.getElementById('hotDealsCountLabel');
+      if (!strip || !list) return;
+      const deals = (state.products || [])
+        .filter(p => p && p.available !== false && Number(p.oldPrice) > Number(p.price) && Number(p.price) > 0)
+        .map(p => ({ ...p, pct: Math.round((1 - Number(p.price) / Number(p.oldPrice)) * 100) }))
+        .filter(p => p.pct >= 5)
+        .sort((a, b) => b.pct - a.pct)
+        .slice(0, 8);
+      if (!deals.length) {
+        strip.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+      strip.classList.remove('hidden');
+      if (label) label.textContent = `${deals.length} món ưu đãi`;
+      list.innerHTML = deals.map(p => `
+        <button type="button" data-hot-deal="${escapeHtml(p.id)}" class="shrink-0 w-[168px] flex items-center gap-2 p-2 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 border border-amber-200/90 shadow-xs text-left transition active:scale-95 relative">
+          <span class="absolute -top-1.5 -left-1 px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-black shadow-xs">-${p.pct}%</span>
+          ${p.image
+            ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-white" />`
+            : `<span class="w-11 h-11 rounded-xl bg-white flex items-center justify-center text-xl shrink-0">⚡</span>`}
+          <div class="min-w-0 flex-1">
+            <div class="text-[11px] font-extrabold text-stone-900 truncate">${escapeHtml(p.name)}</div>
+            <div class="text-[11px] font-black text-rose-600">${fmtMoney(p.price)}</div>
+            <div class="text-[9px] line-through text-stone-400">${fmtMoney(p.oldPrice)}</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function updateChatMiniStats() {
+      const line = document.getElementById('chatMiniStatsLine');
+      const expBtn = document.getElementById('btnChatExportTxt');
+      if (expBtn) {
+        const isAdm = typeof isAdminUser === 'function' ? isAdminUser() : (currentUser && currentUser.role === 'admin');
+        expBtn.classList.toggle('hidden', !isAdm);
+      }
+      if (!line) return;
+      const total = Array.isArray(chatMessages) ? chatMessages.filter(m => !m.recalled).length : 0;
+      const media = Array.isArray(chatMessages) ? chatMessages.filter(m => !m.recalled && ['image', 'video', 'voice'].includes(m.mediaType)).length : 0;
+      const starred = getChatStarredSet().size;
+      line.innerHTML = `<span>💬 ${total} tin • 📎 ${media} media</span><span>⭐ ${starred} đã lưu</span>`;
+    }
+
+    function exportChatHistoryTxt() {
+      const sorted = [...(chatMessages || [])].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+      if (!sorted.length) { showToast('Chưa có tin nhắn nào để xuất!', 'warning'); return; }
+      const lines = sorted.map(m => {
+        const ts = m.createdAt ? new Date(m.createdAt).toLocaleString('vi-VN') : '';
+        const who = m.senderName || 'Thành viên';
+        const body = m.recalled ? '[Tin nhắn đã thu hồi]'
+          : m.mediaType === 'poll' ? `[Bình chọn] ${m.poll?.question || ''}`
+          : m.mediaType === 'product' ? `[Món] ${m.product?.name || ''}`
+          : m.mediaType === 'order' ? `[Đơn #${m.order?.id || ''}]`
+          : (m.text || `[${m.mediaType || 'đính kèm'}]`);
+        return `[${ts}] ${who}: ${body}`;
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sunnytea-chat-${new Date().toISOString().slice(0, 10)}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('📥 Đã xuất lịch sử chat (.txt)!', 'success');
+    }
+
+    function applyChatFontSize(sz) {
+      const valid = ['sm', 'md', 'lg'];
+      const f = valid.includes(sz) ? sz : 'md';
+      try { localStorage.setItem('sunnytea_chat_font', f); } catch (e) {}
+      const wrap = document.getElementById('chatMessagesList');
+      if (wrap) {
+        valid.forEach(k => wrap.classList.remove('chat-font-' + k));
+        wrap.classList.add('chat-font-' + f);
+      }
+      document.querySelectorAll('.chat-font-btn').forEach(b => {
+        const active = b.dataset.chatFont === f;
+        b.classList.toggle('bg-sky-600', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-sky-600', active);
+      });
+    }
+
+    function updateQuickFavPill() {
+      const pill = document.getElementById('btnQuickFavFilter');
+      if (!pill || typeof favoriteIds === 'undefined') return;
+      const cnt = favoriteIds.size;
+      if (cnt <= 0) {
+        pill.classList.add('hidden');
+        return;
+      }
+      pill.classList.remove('hidden');
+      pill.textContent = activeCategory === 'Yêu thích' ? `❤️ Đang lọc (${cnt})` : `❤️ ${cnt} thích`;
+    }
+
+    function showFloatPlusOne(anchorEl) {
+      try {
+        const el = document.createElement('div');
+        el.className = 'float-plus-one';
+        el.textContent = '+1 🧋';
+        const r = anchorEl && anchorEl.getBoundingClientRect ? anchorEl.getBoundingClientRect() : null;
+        el.style.left = r ? `${r.left + r.width / 2}px` : '50%';
+        el.style.top = r ? `${Math.max(40, r.top)}px` : '70%';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 780);
+      } catch (e) {}
+    }
+
+    function renderChatOrderPicker() {
+      const list = document.getElementById('chatOrderPickerList');
+      if (!list) return;
+      const myPhone = currentUser ? String(currentUser.phone || '').replace(/\D/g, '') : '';
+      const myName = currentUser ? String(currentUser.name || currentUser.username || '').toLowerCase() : '';
+      const isAdm = typeof isAdminUser === 'function' ? isAdminUser() : (currentUser && currentUser.role === 'admin');
+      const orders = (state.orders || []).filter(o => {
+        if (isAdm) return true;
+        const op = String(o.customerPhone || o.phone || '').replace(/\D/g, '');
+        const on = String(o.customerName || o.name || '').toLowerCase();
+        return (myPhone && op && op === myPhone) || (myName && on && on === myName);
+      }).slice(0, 20);
+      if (!orders.length) {
+        list.innerHTML = `<div class="py-8 text-center text-xs font-bold text-stone-400">Bạn chưa có đơn hàng nào để gửi.</div>`;
+        return;
+      }
+      list.innerHTML = orders.map(o => `
+        <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl bg-stone-50 hover:bg-teal-50/70 border border-stone-100 transition">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-black text-teal-800 truncate">Đơn #${escapeHtml(o.id)} • ${escapeHtml(o.status || 'Chờ xử lý')}</div>
+            <div class="text-[11px] font-bold text-rose-600">${fmtMoney(o.total || 0)}</div>
+          </div>
+          <button type="button" data-pick-chat-order="${escapeHtml(o.id)}" class="shrink-0 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-black transition active:scale-95">Gửi</button>
+        </div>
+      `).join('');
+    }
+
+    function renderChatProductPicker(query = '') {
+      const list = document.getElementById('chatProductPickerList');
+      if (!list) return;
+      const q = (query || '').trim().toLowerCase();
+      const prods = (state.products || []).filter(p => {
+        if (p.available === false) return false;
+        if (!q) return true;
+        return (p.name || '').toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q);
+      }).slice(0, 40);
+      if (!prods.length) {
+        list.innerHTML = `<div class="py-8 text-center text-xs font-bold text-stone-400">Không tìm thấy món phù hợp.</div>`;
+        return;
+      }
+      list.innerHTML = prods.map(p => `
+        <div class="flex items-center gap-2.5 p-2 rounded-2xl bg-stone-50 hover:bg-orange-50/70 border border-stone-100 transition">
+          ${p.image
+            ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-stone-200/70" />`
+            : `<div class="w-12 h-12 rounded-xl bg-orange-100 flex items-center justify-center text-xl shrink-0">🧋</div>`}
+          <div class="min-w-0 flex-1">
+            <div class="text-[10px] font-bold text-orange-600 truncate">${escapeHtml(p.category || 'Thực đơn')}</div>
+            <div class="text-xs font-black text-stone-900 truncate">${escapeHtml(p.name)}</div>
+            <div class="text-[11px] font-black text-rose-600">${fmtMoney(p.price)}</div>
+          </div>
+          <button type="button" data-pick-chat-prod="${escapeHtml(p.id)}" class="shrink-0 px-3 py-1.5 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white text-[11px] font-black transition active:scale-95">Gửi</button>
+        </div>
+      `).join('');
+    }
+
+    function initRound42Upgrades() {
+      // Restore chat theme & mute
+      try { applyChatTheme(localStorage.getItem(CHAT_THEME_KEY) || 'default'); } catch (e) {}
+      setChatMuted(isChatMuted());
+      renderRecentlyViewedStrip();
+
+      // Theme popover toggle
+      const btnTheme = document.getElementById('btnChatThemeToggle');
+      const popover = document.getElementById('chatThemePopover');
+      if (btnTheme && popover) {
+        btnTheme.addEventListener('click', () => popover.classList.toggle('hidden'));
+        popover.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-chat-theme]');
+          if (!btn) return;
+          applyChatTheme(btn.dataset.chatTheme);
+          showToast('🎨 Đã đổi nền khung chat!', 'success');
+        });
+      }
+
+      // Mute toggle
+      const btnMute = document.getElementById('btnChatMuteToggle');
+      if (btnMute) {
+        btnMute.addEventListener('click', () => {
+          const next = !isChatMuted();
+          setChatMuted(next);
+          showToast(next ? '🔇 Đã tắt âm báo chat' : '🔔 Đã bật âm báo chat', 'info');
+        });
+      }
+
+      // Recently viewed clicks & clear
+      const rvList = document.getElementById('recentlyViewedList');
+      if (rvList) {
+        rvList.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-recent-prod]');
+          if (btn) openCustomizeModal(btn.dataset.recentProd);
+        });
+      }
+      const btnClearRv = document.getElementById('btnClearRecentlyViewed');
+      if (btnClearRv) {
+        btnClearRv.addEventListener('click', () => {
+          try { localStorage.removeItem(RECENT_PROD_KEY); } catch (e) {}
+          renderRecentlyViewedStrip();
+        });
+      }
+
+      // Sticky mini cart CTA
+      const btnMiniOpen = document.getElementById('btnMiniCartOpen');
+      if (btnMiniOpen) {
+        btnMiniOpen.addEventListener('click', () => {
+          const cartBtn = document.getElementById('btnOpenCart');
+          if (cartBtn) cartBtn.click();
+        });
+      }
+
+      // Product picker modal inside Chat
+      const btnPickProd = document.getElementById('btnChatPickProduct');
+      const prodModal = document.getElementById('chatProductPickerModal');
+      const prodSearch = document.getElementById('chatProductPickerSearch');
+      const btnCloseProd = document.getElementById('btnCloseChatProductPicker');
+      const prodList = document.getElementById('chatProductPickerList');
+      const attachMenu = document.getElementById('chatAttachMenu');
+
+      if (btnPickProd && prodModal) {
+        btnPickProd.addEventListener('click', () => {
+          if (!currentUser) { showToast('Đăng nhập để gửi món vào chat nhé!', 'warning'); return; }
+          if (attachMenu) attachMenu.classList.add('hidden');
+          if (prodSearch) prodSearch.value = '';
+          renderChatProductPicker('');
+          prodModal.classList.remove('hidden');
+        });
+      }
+      if (btnCloseProd && prodModal) {
+        btnCloseProd.addEventListener('click', () => prodModal.classList.add('hidden'));
+        prodModal.addEventListener('click', (e) => { if (e.target === prodModal) prodModal.classList.add('hidden'); });
+      }
+      if (prodSearch) {
+        prodSearch.addEventListener('input', () => renderChatProductPicker(prodSearch.value));
+      }
+      if (prodList && prodModal) {
+        prodList.addEventListener('click', async (e) => {
+          const btn = e.target.closest('[data-pick-chat-prod]');
+          if (!btn) return;
+          const p = (state.products || []).find(x => x.id === btn.dataset.pickChatProd);
+          if (!p) return;
+          prodModal.classList.add('hidden');
+          await sendCommunityMessage({
+            mediaType: 'product',
+            text: `Gợi ý món ngon: ${p.name} (${fmtMoney(p.price)})`,
+            product: {
+              id: p.id,
+              name: p.name,
+              price: Number(p.price || 0),
+              oldPrice: Number(p.oldPrice || 0),
+              image: p.image || '',
+              category: p.category || 'Thực đơn'
+            }
+          });
+        });
+      }
+
+      // Delegated clicks inside #chatMessagesList for Star, Product View, Product Quick-Add
+      const msgWrap = document.getElementById('chatMessagesList');
+      if (msgWrap) {
+        msgWrap.addEventListener('click', (e) => {
+          const starBtn = e.target.closest('[data-chat-star]');
+          if (starBtn) {
+            const on = toggleChatMsgStar(starBtn.dataset.chatStar);
+            showToast(on ? '⭐ Đã lưu tin nhắn!' : 'Đã bỏ lưu tin nhắn', 'info');
+            renderChatMessages(false);
+            return;
+          }
+          const viewProdBtn = e.target.closest('[data-chat-prod-view]');
+          if (viewProdBtn) {
+            const pid = viewProdBtn.dataset.chatProdView;
+            switchView('store');
+            setTimeout(() => openCustomizeModal(pid), 120);
+            return;
+          }
+          const addProdBtn = e.target.closest('[data-chat-prod-add]');
+          if (addProdBtn) {
+            const pid = addProdBtn.dataset.chatProdAdd;
+            const p = (state.products || []).find(x => x.id === pid);
+            if (!p || p.available === false) { showToast('Món này hiện tạm hết hàng.', 'warning'); return; }
+            addToCart({
+              productId: p.id,
+              name: p.name,
+              price: Number(p.price || 0),
+              image: p.image || '',
+              category: p.category || '',
+              size: 'Vừa',
+              toppings: [],
+              note: '',
+              qty: 1
+            }, addProdBtn);
+            showToast(`🛒 Đã thêm "${p.name}" vào giỏ!`, 'success');
+          }
+        });
+      }
+
+      // Restore chat font size
+      try { applyChatFontSize(localStorage.getItem('sunnytea_chat_font') || 'md'); } catch (e) {}
+
+      // Chat font size controls
+      document.querySelectorAll('[data-chat-font]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyChatFontSize(btn.dataset.chatFont);
+          showToast('🔤 Đã đổi cỡ chữ chat!', 'info');
+        });
+      });
+
+      // Chat scroll to top button
+      const btnTop = document.getElementById('btnChatScrollTop');
+      if (btnTop) {
+        btnTop.addEventListener('click', () => {
+          const w = document.getElementById('chatMessagesList');
+          if (w) w.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      // Order picker modal inside Chat
+      const btnPickOrd = document.getElementById('btnChatPickOrder');
+      const ordModal = document.getElementById('chatOrderPickerModal');
+      const btnCloseOrd = document.getElementById('btnCloseChatOrderPicker');
+      const ordList = document.getElementById('chatOrderPickerList');
+      if (btnPickOrd && ordModal) {
+        btnPickOrd.addEventListener('click', () => {
+          if (!currentUser) { showToast('Đăng nhập để gửi đơn hàng vào chat nhé!', 'warning'); return; }
+          if (attachMenu) attachMenu.classList.add('hidden');
+          renderChatOrderPicker();
+          ordModal.classList.remove('hidden');
+        });
+      }
+      if (btnCloseOrd && ordModal) {
+        btnCloseOrd.addEventListener('click', () => ordModal.classList.add('hidden'));
+        ordModal.addEventListener('click', (e) => { if (e.target === ordModal) ordModal.classList.add('hidden'); });
+      }
+      if (ordList && ordModal) {
+        ordList.addEventListener('click', async (e) => {
+          const btn = e.target.closest('[data-pick-chat-order]');
+          if (!btn) return;
+          const o = (state.orders || []).find(x => String(x.id) === String(btn.dataset.pickChatOrder));
+          if (!o) return;
+          ordModal.classList.add('hidden');
+          const itemsArr = Array.isArray(o.items) ? o.items : [];
+          await sendCommunityMessage({
+            mediaType: 'order',
+            text: `Hỏi quán về đơn #${o.id} (${fmtMoney(o.total || 0)})`,
+            order: {
+              id: String(o.id),
+              status: String(o.status || 'Chờ xử lý'),
+              total: Number(o.total || 0),
+              itemCount: itemsArr.reduce((s, it) => s + Number(it.qty || 1), 0) || 1,
+              preview: itemsArr.slice(0, 2).map(it => it.name || it.productName || 'Món').join(', ')
+            }
+          });
+        });
+      }
+
+      // Share & Ask-in-Chat buttons on #customizeModal
+      const btnShareProd = document.getElementById('btnShareCurrentProduct');
+      if (btnShareProd) {
+        btnShareProd.addEventListener('click', async () => {
+          if (!customizingProduct) return;
+          const p = customizingProduct;
+          const text = `🧋 Mời bạn thử "${p.name}" tại SunnyTea chỉ ${fmtMoney(p.price)}!
+${window.location.origin}${window.location.pathname}`;
+          try {
+            if (navigator.share) {
+              await navigator.share({ title: p.name, text });
+            } else if (navigator.clipboard) {
+              await navigator.clipboard.writeText(text);
+              showToast('🔗 Đã copy thông tin món để chia sẻ!', 'success');
+            }
+          } catch (e) {}
+        });
+      }
+      const btnAskProd = document.getElementById('btnAskProductInChat');
+      if (btnAskProd) {
+        btnAskProd.addEventListener('click', async () => {
+          if (!customizingProduct) return;
+          const p = customizingProduct;
+          const modal = document.getElementById('customizeModal');
+          if (modal) modal.classList.add('hidden');
+          if (!currentUser) { showToast('Đăng nhập để hỏi quán trong chat nhé!', 'warning'); switchView('chat'); return; }
+          switchView('chat');
+          setTimeout(async () => {
+            await sendCommunityMessage({
+              mediaType: 'product',
+              text: `Quán ơi tư vấn giúp mình món "${p.name}" (${fmtMoney(p.price)}) nhé!`,
+              product: {
+                id: p.id,
+                name: p.name,
+                price: Number(p.price || 0),
+                oldPrice: Number(p.oldPrice || 0),
+                image: p.image || '',
+                category: p.category || 'Thực đơn'
+              }
+            });
+          }, 150);
+        });
+      }
+
+      // Quick Favorites Filter Pill inside live proof bar
+      const btnQuickFav = document.getElementById('btnQuickFavFilter');
+      if (btnQuickFav) {
+        btnQuickFav.addEventListener('click', () => {
+          activeCategory = (activeCategory === 'Yêu thích') ? 'Tất cả' : 'Yêu thích';
+          renderCategoryTabs();
+          renderProducts();
+          updateQuickFavPill();
+        });
+      }
+      updateQuickFavPill();
+
+      // Order card clicks inside #chatMessagesList
+      if (msgWrap) {
+        msgWrap.addEventListener('click', (e) => {
+          const copyBtn = e.target.closest('[data-chat-order-copy]');
+          if (copyBtn) {
+            const oid = copyBtn.dataset.chatOrderCopy;
+            try { navigator.clipboard.writeText(oid); } catch (err) {}
+            showToast(`📋 Đã copy mã đơn #${oid}`, 'success');
+            return;
+          }
+          const viewBtn = e.target.closest('[data-chat-order-view]');
+          if (viewBtn) {
+            switchView('orders');
+            return;
+          }
+        });
+      }
+
+      // Menu density toggle (Lưới lớn / Lưới gọn)
+      try { applyMenuDensity(localStorage.getItem('sunnytea_menu_density') || 'normal'); } catch (e) {}
+      const btnDensity = document.getElementById('btnMenuViewToggle');
+      if (btnDensity) {
+        btnDensity.addEventListener('click', () => {
+          const isCompact = document.getElementById('productGrid')?.classList.contains('menu-compact-mode');
+          applyMenuDensity(isCompact ? 'normal' : 'compact');
+        });
+      }
+
+      // Hot Deals strip render & click
+      renderHotDealsStrip();
+      const hdList = document.getElementById('hotDealsList');
+      if (hdList) {
+        hdList.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-hot-deal]');
+          if (btn) openCustomizeModal(btn.dataset.hotDeal);
+        });
+      }
+
+      // 1-tap "Rủ uống" auto-poll using real Top 4 best-sellers
+      const btnQuickPoll = document.getElementById('btnChatQuickDrinkPoll');
+      if (btnQuickPoll) {
+        btnQuickPoll.addEventListener('click', async () => {
+          if (!currentUser) { showToast('Đăng nhập để tạo bình chọn rủ uống nhé!', 'warning'); return; }
+          const soldMap = typeof computeProductSoldMap === 'function' ? computeProductSoldMap() : {};
+          const picks = (state.products || [])
+            .filter(p => p && p.available !== false)
+            .sort((a, b) => (soldMap[b.id] || 0) - (soldMap[a.id] || 0))
+            .slice(0, 4);
+          if (picks.length < 2) { showToast('Cần ít nhất 2 món còn hàng để tạo bình chọn!', 'warning'); return; }
+          const pollObj = {
+            question: 'Hôm nay uống gì mọi người ơi? 🧋',
+            options: picks.map(p => ({ text: `${p.name} (${fmtMoney(p.price)})`, votes: [] }))
+          };
+          await sendCommunityMessage({ mediaType: 'poll', poll: pollObj });
+          if (typeof launchConfetti === 'function') { try { launchConfetti(); } catch (e) {} }
+          showToast('⚡ Đã gửi bình chọn rủ uống chung!', 'success');
+        });
+      }
+
+      // Admin Export Chat .txt & mini stats refresh when opening theme popover
+      const btnExp = document.getElementById('btnChatExportTxt');
+      if (btnExp) btnExp.addEventListener('click', exportChatHistoryTxt);
+      if (btnTheme) btnTheme.addEventListener('click', () => updateChatMiniStats());
+      updateChatMiniStats();
+
+      // Drink preference Save / Clear buttons inside #customizeModal
+      const btnSavePref = document.getElementById('btnSaveDrinkPref');
+      const btnClearPref = document.getElementById('btnClearDrinkPref');
+      if (btnSavePref) {
+        btnSavePref.addEventListener('click', () => {
+          const val = (document.getElementById('custNote')?.value || '').trim();
+          if (!val) { showToast('Bạn hãy nhập ghi chú gu uống trước khi lưu nhé!', 'warning'); return; }
+          setSavedDrinkPref(val);
+          if (btnClearPref) btnClearPref.classList.remove('hidden');
+          showToast('💾 Đã nhớ gu uống mặc định cho các lần đặt sau!', 'success');
+        });
+      }
+      if (btnClearPref) {
+        btnClearPref.addEventListener('click', () => {
+          setSavedDrinkPref('');
+          btnClearPref.classList.add('hidden');
+          const inp = document.getElementById('custNote');
+          if (inp) inp.value = '';
+          showToast('Đã xóa gu uống đã lưu', 'info');
+        });
+      }
+
+      // Live Shop Notice Banner inside Chat
+      renderChatShopNotice();
+      const btnEditNotice = document.getElementById('btnChatEditShopNotice');
+      const btnSetNotice = document.getElementById('btnChatSetShopNotice');
+      if (btnEditNotice) btnEditNotice.addEventListener('click', promptEditChatShopNotice);
+      if (btnSetNotice) btnSetNotice.addEventListener('click', promptEditChatShopNotice);
+      if (btnTheme) btnTheme.addEventListener('click', () => renderChatShopNotice());
+
+      // One-tap clear active chat filter / search
+      const btnClearFilt = document.getElementById('btnChatClearActiveFilter');
+      if (btnClearFilt) {
+        btnClearFilt.addEventListener('click', () => {
+          chatActiveFilter = 'all';
+          chatSearchQuery = '';
+          const inp = document.getElementById('chatSearchInput');
+          if (inp) inp.value = '';
+          document.getElementById('chatSearchWrap')?.classList.add('hidden');
+          document.querySelectorAll('.chat-filter-pill').forEach(p => {
+            const isAll = p.dataset.chatFilter === 'all';
+            p.classList.toggle('bg-sky-600', isAll);
+            p.classList.toggle('text-white', isAll);
+            p.classList.toggle('bg-slate-100', !isAll);
+            p.classList.toggle('text-slate-600', !isAll);
+          });
+          renderChatMessages(false);
+        });
+      }
+
+      // Chat Load More pagination (preserves scroll position)
+      window.chatVisibleLimit = window.chatVisibleLimit || 50;
+      if (msgWrap) {
+        msgWrap.addEventListener('click', (e) => {
+          const lm = e.target.closest('[data-chat-load-more]');
+          if (!lm) return;
+          const prevHeight = msgWrap.scrollHeight;
+          const prevTop = msgWrap.scrollTop;
+          window.chatVisibleLimit = (window.chatVisibleLimit || 50) + 50;
+          renderChatMessages(false);
+          msgWrap.scrollTop = (msgWrap.scrollHeight - prevHeight) + prevTop;
+        });
+      }
+
+      // Quick Delivery Note Chips inside Checkout
+      const chkChips = document.getElementById('chkQuickNoteChips');
+      if (chkChips) {
+        chkChips.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-chk-note]');
+          if (!btn) return;
+          const inp = document.getElementById('chkOrderNote');
+          if (!inp) return;
+          const phrase = btn.dataset.chkNote;
+          const cur = (inp.value || '').trim();
+          if (!cur) inp.value = phrase;
+          else if (!cur.toLowerCase().includes(phrase.toLowerCase())) inp.value = `${cur}, ${phrase}`;
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+          btn.classList.add('bg-orange-500', 'text-white');
+          setTimeout(() => btn.classList.remove('bg-orange-500', 'text-white'), 320);
+        });
+      }
+
+      // Initialize Admin Today KPI bar
+      try { updateAdminTodayKpiBar(); } catch (e) {}
+
+      // Sync sticky mini cart on boot
+      updateStickyMiniCartBar(cart.reduce((s, i) => s + i.qty, 0), getCartTotal());
+    }
+
     // ==================== BOOTSTRAP ====================
     function initApp() {
       currentUser = restoreSessionUser();
@@ -11571,6 +13036,7 @@ Hành động này không thể hoàn tác.`)) return;
       initEvents();
       initCommunityChatEvents();
       initChatModEvents();
+      try { initRound42Upgrades(); } catch (e) { console.warn("initRound42Upgrades err", e); }
       initChatExtrasV27();
       const btnCloseVip = document.getElementById('btnCloseVipWelcome');
       if (btnCloseVip) btnCloseVip.addEventListener('click', closeVipWelcomeOverlay);
@@ -11636,5 +13102,23 @@ Hành động này không thể hoàn tác.`)) return;
 
     document.addEventListener('DOMContentLoaded', initApp);
   </script>
+  <!-- Floating Sticky Mini Cart Bar (Storefront only, shows when cart has items) -->
+  <div id="stickyMiniCartBar" class="mini-cart-hidden fixed bottom-3 left-3 right-3 sm:left-auto sm:right-5 sm:w-[370px] z-[75] rounded-2xl bg-gradient-to-r from-orange-600 via-orange-500 to-rose-500 text-white shadow-2xl border border-white/25 px-3.5 py-2.5">
+    <div class="flex items-center justify-between gap-3">
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2">
+          <span id="miniCartQtyBadge" class="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded-full bg-white/25 text-xs font-black">0</span>
+          <span id="miniCartTotalText" class="text-sm sm:text-base font-black tracking-tight">0đ</span>
+        </div>
+        <div id="miniCartGoalText" class="text-[10px] font-bold text-orange-100 truncate mt-0.5">Thêm món để đặt hàng nhanh!</div>
+      </div>
+      <button id="btnMiniCartOpen" type="button" class="shrink-0 px-3.5 py-2 rounded-xl bg-white text-orange-700 font-black text-xs shadow-md hover:bg-orange-50 transition active:scale-95 flex items-center gap-1">
+        Xem giỏ <span aria-hidden="true">→</span>
+      </button>
+    </div>
+    <div class="mt-2 h-1 w-full rounded-full bg-white/25 overflow-hidden">
+      <div id="miniCartProgressFill" class="h-full rounded-full bg-white transition-all duration-300" style="width: 0%;"></div>
+    </div>
+  </div>
 </body>
 </html>
