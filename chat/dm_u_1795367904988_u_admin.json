@@ -36,6 +36,19 @@
       "reactions": {},
       "createdAt": "2027-01-01T09:30:23.562Z",
       "_pending": true
+    },
+    {
+      "id": "dm_1798802864580_w07j",
+      "fromUid": "u_1795367904988",
+      "toUid": "u_admin",
+      "text": "Hiiii",
+      "mediaType": "text",
+      "mediaUrl": "",
+      "voiceDuration": 0,
+      "replyTo": null,
+      "reactions": {},
+      "createdAt": "2027-01-01T11:27:44.580Z",
+      "_pending": true
     }
   ]
 }
