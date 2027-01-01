@@ -247,7 +247,6 @@
       background-image:
         radial-gradient(circle at 12% 8%, rgba(251, 146, 60, 0.08), transparent 34%),
         radial-gradient(circle at 88% 18%, rgba(244, 63, 94, 0.06), transparent 32%);
-      background-attachment: fixed;
     }
 
     /* Top Scroll Progress Bar */
@@ -471,8 +470,8 @@
       50% { transform: translateY(-2.5px) rotate(6deg); }
     }
     @keyframes vipFlashGlow {
-      0%, 100% { filter: brightness(1) drop-shadow(0 0 2px rgba(255,255,255,0.2)); }
-      50% { filter: brightness(1.28) drop-shadow(0 0 6px rgba(244,114,182,0.85)); }
+      0%, 100% { opacity: 0.9; }
+      50% { opacity: 1; }
     }
     .vip-avatar-frame {
       position: relative;
@@ -489,6 +488,8 @@
       inset: 0;
       border-radius: 9999px;
       z-index: 0;
+      will-change: transform;
+      transform: translateZ(0);
     }
     .vip-avatar-frame > .vip-avatar-inner {
       position: relative;
@@ -522,7 +523,7 @@
       z-index: 3;
       line-height: 1;
       pointer-events: none;
-      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.4));
+      will-change: transform;
     }
     .vip-corner-badge.crown-top {
       top: -9px;
@@ -837,6 +838,31 @@
     /* Cross-browser backdrop-filter prefix for older Safari/WebViews */
     [class*="backdrop-blur"] {
       -webkit-backdrop-filter: blur(8px);
+    }
+    /* Desktop & mobile 60/120fps Chat scroll turbo optimizations */
+    #chatMessagesList {
+      contain: layout style paint;
+      transform: translateZ(0);
+      will-change: scroll-position;
+    }
+    body.chat-mode-active .marquee-track {
+      animation-play-state: paused !important;
+    }
+    body.chat-mode-active header,
+    body.chat-mode-active #chatShellCard > div:first-child,
+    body.chat-mode-active #chatThemePopover {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+    @media (min-width: 768px) {
+      #chatMessagesList .vip-avatar-frame.ring-diamond::before,
+      #chatMessagesList .vip-avatar-frame.ring-supervip::before,
+      #chatMessagesList .vip-avatar-frame.ring-admin::before {
+        box-shadow: none !important;
+      }
+      #chatMessagesList .rank-badge-supervip {
+        box-shadow: none !important;
+      }
     }
     /* Prevent horizontal overflow across Samsung Internet / Firefox / Android WebView */
     html, body {
@@ -1549,7 +1575,7 @@
 
         <!-- Scrollable Messages Stream -->
         <div class="relative flex-1 min-h-0 flex flex-col">
-          <div id="chatMessagesList" class="chat-wallpaper flex-1 overflow-y-auto px-2.5 sm:px-4 py-3 space-y-3 scroll-smooth">
+          <div id="chatMessagesList" class="chat-wallpaper flex-1 overflow-y-auto px-2.5 sm:px-4 py-3 space-y-3">
             <div class="text-center py-12 text-xs text-stone-500 font-semibold">⏳ Đang tải phòng chat cộng đồng...</div>
           </div>
           <!-- Floating scroll-to-bottom pill -->
@@ -10489,7 +10515,7 @@
                 <span class="text-[10px] text-slate-400 font-medium" data-chat-meta="${escapeHtml(m.id)}">${formatChatTime(m.createdAt)}${m.edited ? ' • sửa' : ''}${isMine ? (m._sending ? ' • ⏳' : ' • ✓✓') : ''}</span>
                 ${!m.recalled ? `<button type="button" data-chat-menu-btn="${escapeHtml(m.id)}" aria-label="Tùy chọn tin nhắn" class="px-1.5 py-0.2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 text-[11px] font-black leading-none select-none">⋯</button>` : ''}
               </div>
-              <div class="chat-msg-actions hidden flex flex-wrap items-center gap-1 mt-1 px-1" data-chat-actions="${escapeHtml(m.id)}">
+              <div class="chat-msg-actions ${_openChatActionMsgId === m.id ? '' : 'hidden'} flex flex-wrap items-center gap-1 mt-1 px-1" data-chat-actions="${escapeHtml(m.id)}">
                 ${!m.recalled ? `<button type="button" data-chat-reply="${escapeHtml(m.id)}" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-600 shadow-xs">↩ Trả lời</button>` : ''}
                 ${!m.recalled ? `<button type="button" data-chat-react-open="${escapeHtml(m.id)}" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] text-slate-600 shadow-xs">😊</button>` : ''}
                 ${(!m.recalled) ? `<button type="button" data-chat-star="${escapeHtml(m.id)}" class="px-2 py-0.5 rounded-full ${isChatMsgStarred(m.id) ? 'bg-amber-100 border-amber-300 text-amber-800 font-bold' : 'bg-white border-slate-200 text-slate-600'} border text-[10px] shadow-xs">${isChatMsgStarred(m.id) ? '⭐ Đã lưu' : '☆ Lưu'}</button>` : ''}
@@ -10514,6 +10540,9 @@
         wrap.scrollTop = wrap.scrollHeight;
       }
     }
+
+    let _openChatActionMsgId = null;
+    let _lastChatSyncSig = '';
 
     async function syncChatFromGitHub(forceBottom = false) {
       if (chatSyncing) return;
@@ -10566,8 +10595,13 @@
         }
         const prevIds = new Set(chatMessages.map(x => x.id));
         const newestIncoming = nextMsgs.filter(x => x && x.id && !prevIds.has(x.id));
+        const nextSig = nextMsgs.map(x => `${x.id}:${x._fileName || ''}:${x.recalled ? 1 : 0}:${x.edited ? 1 : 0}:${x.pinned ? 1 : 0}:${(x.text || '').length}:${Object.keys(x.reactions || {}).map(k => k + '=' + (x.reactions[k] || []).length).join(',')}:${x.poll ? (x.poll.options || []).map(o => (o.votes || []).length).join(',') : ''}`).join('|');
+        const sigChanged = nextSig !== _lastChatSyncSig;
         chatMessages = nextMsgs;
-        saveChatCache();
+        if (sigChanged) {
+          _lastChatSyncSig = nextSig;
+          saveChatCache();
+        }
         if (newestIncoming.length > 0 && prevIds.size > 0) {
           const myUidNow = currentUser ? String(currentUser.id || currentUser.username || '') : '';
           const fromOthers = newestIncoming.filter(x => String(x.userId || '') !== myUidNow);
@@ -10580,7 +10614,9 @@
             }
           }
         }
-        renderChatMessages(forceBottom);
+        if (sigChanged || forceBottom) {
+          renderChatMessages(forceBottom);
+        }
         const scrollBtn = document.getElementById('btnChatScrollBottom');
         const listEl = document.getElementById('chatMessagesList');
         if (scrollBtn && listEl && (listEl.scrollHeight - listEl.scrollTop - listEl.clientHeight) > 150 && newestIncoming.length > 0) {
@@ -11056,13 +11092,19 @@
           if (!actEl) return;
           const wasHidden = actEl.classList.contains('hidden');
           document.querySelectorAll('.chat-msg-actions:not(.hidden)').forEach(el => el.classList.add('hidden'));
-          if (wasHidden) actEl.classList.remove('hidden');
+          if (wasHidden) {
+            actEl.classList.remove('hidden');
+            _openChatActionMsgId = mid;
+          } else {
+            _openChatActionMsgId = null;
+          }
           return;
         }
-        if (e.target.closest('[data-voice-play], [data-voice-seek], [data-voice-speed], [data-chat-zoom], [data-chat-vote], [data-chat-react], [data-chat-reply], [data-chat-react-open], [data-chat-copy], [data-chat-edit], [data-chat-recall], [data-chat-pin], [data-chat-ban-user], [data-chat-unban-user], [data-chat-toggle-admin], [data-chat-del], video, a, iframe')) return;
+        if (e.target.closest('[data-voice-play], [data-voice-seek], [data-voice-speed], [data-chat-zoom], [data-chat-vote], [data-chat-react], [data-chat-reply], [data-chat-react-open], [data-chat-star], [data-chat-copy], [data-chat-edit], [data-chat-recall], [data-chat-pin], [data-chat-ban-user], [data-chat-unban-user], [data-chat-toggle-admin], [data-chat-del], video, a, iframe')) return;
         const bubble = e.target.closest('[data-chat-bubble]');
         if (!bubble) {
           document.querySelectorAll('.chat-msg-actions:not(.hidden)').forEach(el => el.classList.add('hidden'));
+          _openChatActionMsgId = null;
           return;
         }
         const mid = bubble.dataset.chatBubble;
@@ -11070,7 +11112,12 @@
         if (!actEl) return;
         const wasHidden = actEl.classList.contains('hidden');
         document.querySelectorAll('.chat-msg-actions:not(.hidden)').forEach(el => el.classList.add('hidden'));
-        if (wasHidden) actEl.classList.remove('hidden');
+        if (wasHidden) {
+          actEl.classList.remove('hidden');
+          _openChatActionMsgId = mid;
+        } else {
+          _openChatActionMsgId = null;
+        }
       });
 
       // Swipe-to-Reply gesture (smooth rubber-band swipe right/left like Zalo & Telegram!)
@@ -12071,6 +12118,8 @@
           msg.poll = null;
           msg.pinned = false;
           if (activeVoiceId === msg.id) stopActiveVoice();
+          _openChatActionMsgId = null;
+          _lastChatSyncSig = '';
           saveChatCache();
           renderChatMessages(false);
           if (chatBroadcast) chatBroadcast.postMessage({ type: 'new_msg', msg: { ...msg, _sending: false } });
@@ -12104,6 +12153,8 @@
           if (!isAdmin && !isMine) return;
           if (!confirm('Xóa tin nhắn này khỏi phòng chat?')) return;
           chatMessages = chatMessages.filter(x => x.id !== msg.id);
+          _openChatActionMsgId = null;
+          _lastChatSyncSig = '';
           saveChatCache();
           renderChatMessages(false);
           await deleteChatMessageOnGitHub(msg);
