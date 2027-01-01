@@ -14,5 +14,7 @@
     "admin_owner"
   ],
   "friendRequestsIn": [],
-  "friendRequestsOut": []
+  "friendRequestsOut": [
+    "u_admin"
+  ]
 }
