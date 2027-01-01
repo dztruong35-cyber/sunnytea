@@ -12719,15 +12719,27 @@ Hành động này không thể hoàn tác.`)) return;
     let _zaloDmSha = null;
     let _zaloDmTimer = null;
 
+    function isAdminAliasUid(uid) {
+      const s = String(uid || '').trim().toLowerCase();
+      if (!s) return false;
+      const adminEmail = String((state.settings && state.settings.adminEmail) || 'dztruong35@gmail.com').trim().toLowerCase();
+      return s === 'admin_owner' || s === 'admin' || s === adminEmail || s === 'dztruong35@gmail.com' || s === 'dztruong35_gmail_com';
+    }
+
+    function normalizeZaloUid(uid) {
+      if (!uid) return '';
+      return isAdminAliasUid(uid) ? 'admin_owner' : String(uid).trim();
+    }
+
     function getMyChatUid() {
       if (!currentUser) return '';
-      if (currentUser.role === 'admin') return 'admin_owner';
+      if (currentUser.role === 'admin' || isAdminAliasUid(currentUser.id) || isAdminAliasUid(currentUser.username) || isAdminAliasUid(currentUser.email)) return 'admin_owner';
       return String(currentUser.id || currentUser.username || '').trim();
     }
 
     function getUserRecordByUid(uid) {
       if (!uid) return null;
-      if (uid === 'admin_owner' || uid === 'admin') {
+      if (isAdminAliasUid(uid)) {
         const s = state.settings || {};
         return {
           id: 'admin_owner',
@@ -12796,12 +12808,55 @@ Hành động này không thể hoàn tác.`)) return;
         });
         try { localStorage.setItem('sunnytea_user', JSON.stringify(currentUser)); } catch (e) {}
       }
+      // Keep state.users array in sync immediately
+      if (Array.isArray(state.users)) {
+        const idx = state.users.findIndex(u => normalizeZaloUid(u.id || u.username) === normalizeZaloUid(rec.id || rec.username));
+        if (idx !== -1) state.users[idx] = { ...state.users[idx], ...rec };
+        else state.users.push({ ...rec });
+        saveState();
+      }
       return await upsertUserToGitHub(rec, `Cap nhat ho so Zalo ${rec.name || rec.id || myUid}`);
     }
 
+    function getEffectiveIncomingRequests(myUid) {
+      if (!myUid) return [];
+      const me = getUserRecordByUid(myUid);
+      const set = new Set();
+      if (me && Array.isArray(me.friendRequestsIn)) {
+        me.friendRequestsIn.forEach(x => { const n = normalizeZaloUid(x); if (n && n !== myUid) set.add(n); });
+      }
+      // Cross-check every user's friendRequestsOut so requests sent from another device ALWAYS appear!
+      const myFriends = new Set(getEffectiveFriendsList(myUid));
+      (state.users || []).forEach(u => {
+        const uid = normalizeZaloUid(u.id || u.username);
+        if (!uid || uid === myUid || myFriends.has(uid)) return;
+        const out = Array.isArray(u.friendRequestsOut) ? u.friendRequestsOut : [];
+        if (out.some(t => normalizeZaloUid(t) === myUid)) set.add(uid);
+      });
+      return [...set];
+    }
+
+    function getEffectiveFriendsList(myUid) {
+      if (!myUid) return [];
+      const me = getUserRecordByUid(myUid);
+      const set = new Set();
+      if (me && Array.isArray(me.friends)) {
+        me.friends.forEach(x => { const n = normalizeZaloUid(x); if (n && n !== myUid) set.add(n); });
+      }
+      (state.users || []).forEach(u => {
+        const uid = normalizeZaloUid(u.id || u.username);
+        if (!uid || uid === myUid) return;
+        const fr = Array.isArray(u.friends) ? u.friends : [];
+        if (fr.some(t => normalizeZaloUid(t) === myUid)) set.add(uid);
+      });
+      return [...set];
+    }
+
     function updateFriendRequestBadge() {
-      const me = getUserRecordByUid(getMyChatUid());
-      const cnt = (me && Array.isArray(me.friendRequestsIn)) ? me.friendRequestsIn.length : 0;
+      const myUid = getMyChatUid();
+      const reqCnt = getEffectiveIncomingRequests(myUid).length;
+      const dmCnt = Array.isArray(_zaloInboxThreads) ? _zaloInboxThreads.length : 0;
+      const cnt = reqCnt;
       const b = document.getElementById('chatFriendReqBadge');
       if (b) {
         b.textContent = String(cnt);
@@ -12809,8 +12864,12 @@ Hành động này không thể hoàn tác.`)) return;
       }
       const hb = document.getElementById('chatHeaderFriendBadge');
       if (hb) {
-        hb.textContent = String(cnt);
-        hb.classList.toggle('hidden', cnt <= 0);
+        const showTotal = reqCnt > 0 ? reqCnt : dmCnt;
+        hb.textContent = reqCnt > 0 ? String(reqCnt) : (dmCnt > 0 ? `${dmCnt}` : '0');
+        hb.className = reqCnt > 0
+          ? 'absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center leading-none border border-white animate-pulse'
+          : 'absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-sky-600 text-white text-[9px] font-black flex items-center justify-center leading-none border border-white';
+        hb.classList.toggle('hidden', showTotal <= 0);
       }
       const tabCnt = document.getElementById('zaloReqTabCount');
       if (tabCnt) tabCnt.textContent = cnt > 0 ? `(${cnt})` : '';
@@ -12907,10 +12966,11 @@ Hành động này không thể hoàn tác.`)) return;
       } else if (!currentUser) {
         actWrap.innerHTML = `<div class="w-full text-center text-xs font-bold text-slate-500 py-2">Đăng nhập để kết bạn & nhắn tin riêng 1-1 nhé!</div>`;
       } else {
+        uid = normalizeZaloUid(uid);
         const me = getUserRecordByUid(myUid) || { friends: [], friendRequestsIn: [], friendRequestsOut: [] };
-        const myFriends = Array.isArray(me.friends) ? me.friends : [];
-        const myOut = Array.isArray(me.friendRequestsOut) ? me.friendRequestsOut : [];
-        const myIn = Array.isArray(me.friendRequestsIn) ? me.friendRequestsIn : [];
+        const myFriends = getEffectiveFriendsList(myUid);
+        const myOut = (Array.isArray(me.friendRequestsOut) ? me.friendRequestsOut : []).map(normalizeZaloUid);
+        const myIn = getEffectiveIncomingRequests(myUid);
         const isFriend = myFriends.includes(uid);
         const sentReq = myOut.includes(uid);
         const gotReq = myIn.includes(uid);
@@ -12934,17 +12994,19 @@ Hành động này không thể hoàn tác.`)) return;
 
     async function handleZaloFriendAction(action, targetUid) {
       const myUid = getMyChatUid();
+      targetUid = normalizeZaloUid(targetUid);
       if (!myUid || !targetUid || myUid === targetUid) return;
       const me = getUserRecordByUid(myUid);
       const other = getUserRecordByUid(targetUid);
       if (!me) { showToast('Hãy đăng nhập để dùng tính năng kết bạn!', 'warning'); return; }
-      me.friends = Array.isArray(me.friends) ? me.friends : [];
-      me.friendRequestsIn = Array.isArray(me.friendRequestsIn) ? me.friendRequestsIn : [];
-      me.friendRequestsOut = Array.isArray(me.friendRequestsOut) ? me.friendRequestsOut : [];
+      const normList = (arr) => [...new Set((Array.isArray(arr) ? arr : []).map(normalizeZaloUid).filter(Boolean))];
+      me.friends = normList(me.friends);
+      me.friendRequestsIn = normList(me.friendRequestsIn);
+      me.friendRequestsOut = normList(me.friendRequestsOut);
       if (other) {
-        other.friends = Array.isArray(other.friends) ? other.friends : [];
-        other.friendRequestsIn = Array.isArray(other.friendRequestsIn) ? other.friendRequestsIn : [];
-        other.friendRequestsOut = Array.isArray(other.friendRequestsOut) ? other.friendRequestsOut : [];
+        other.friends = normList(other.friends);
+        other.friendRequestsIn = normList(other.friendRequestsIn);
+        other.friendRequestsOut = normList(other.friendRequestsOut);
       }
 
       if (action === 'add') {
@@ -13025,7 +13087,15 @@ Hành động này không thể hoàn tác.`)) return;
         const branch = await resolveRepoBranch(owner, repo, cfg.branch || 'main', token);
         const listRes = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/chat?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, { headers: getGhHeaders(token, false) });
         if (!listRes.ok) return;
-        const files = (await listRes.json()).filter(f => f && f.type === 'file' && f.name.startsWith('dm_') && f.name.endsWith('.json') && f.name.includes(cleanMy));
+        const myMatches = [cleanMy];
+        if (myUid === 'admin_owner') {
+          myMatches.push('dztruong35', 'admin');
+        }
+        const files = (await listRes.json()).filter(f => {
+          if (!f || f.type !== 'file' || !f.name.startsWith('dm_') || !f.name.endsWith('.json')) return false;
+          const lower = f.name.toLowerCase();
+          return myMatches.some(tok => lower.includes(tok.toLowerCase()));
+        });
         const threads = [];
         for (const f of files.slice(0, 25)) {
           try {
@@ -13036,12 +13106,13 @@ Hành động này không thể hoàn tác.`)) return;
             const msgs = Array.isArray(parsed.messages) ? parsed.messages : [];
             if (!msgs.length) continue;
             const last = msgs[msgs.length - 1];
-            const otherUid = String(last.fromUid) === String(myUid) ? String(last.toUid) : String(last.fromUid);
+            const otherUid = normalizeZaloUid(normalizeZaloUid(last.fromUid) === normalizeZaloUid(myUid) ? last.toUid : last.fromUid);
             threads.push({ fileName: f.name, otherUid, last, count: msgs.length });
           } catch (e) {}
         }
         threads.sort((a, b) => new Date(b.last.createdAt || 0) - new Date(a.last.createdAt || 0));
         _zaloInboxThreads = threads;
+        updateFriendRequestBadge();
         if (_zaloFriendsTab === 'inbox') renderZaloFriendsBody();
       } catch (e) {}
     }
@@ -13072,9 +13143,8 @@ Hành động này không thể hoàn tác.`)) return;
         body.innerHTML = `<div class="py-10 text-center text-xs font-bold text-slate-400">Đăng nhập để xem danh sách bạn bè nhé!</div>`;
         return;
       }
-      const me = getUserRecordByUid(myUid) || { friends: [], friendRequestsIn: [] };
-      const friends = Array.isArray(me.friends) ? me.friends : [];
-      const reqIn = Array.isArray(me.friendRequestsIn) ? me.friendRequestsIn : [];
+      const friends = getEffectiveFriendsList(myUid);
+      const reqIn = getEffectiveIncomingRequests(myUid);
       updateFriendRequestBadge();
 
       if (_zaloFriendsTab === 'inbox') {
@@ -13092,7 +13162,7 @@ Hành động này không thể hoàn tác.`)) return;
             : t.last.mediaType === 'image' ? '📷 Hình ảnh'
             : (t.last.text || '');
           const ts = t.last.createdAt ? new Date(t.last.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '';
-          return `<button type="button" data-zalo-open-dm="${escapeHtml(t.otherUid)}" data-dm-name="${escapeHtml(name)}" data-dm-role="${escapeHtml(role)}" class="w-full flex items-center gap-2.5 p-2.5 rounded-2xl bg-sky-50/70 hover:bg-sky-100/80 border border-sky-200/70 text-left transition active:scale-98">
+          return `<button type="button" data-zalo-open-dm="${escapeHtml(t.otherUid)}" data-dm-name="${escapeHtml(name)}" data-dm-role="${escapeHtml(role)}" data-dm-file="${escapeHtml(t.fileName || '')}" class="w-full flex items-center gap-2.5 p-2.5 rounded-2xl bg-sky-50/70 hover:bg-sky-100/80 border border-sky-200/70 text-left transition active:scale-98">
             ${getAvatarHtmlCompact(t.otherUid, name, role, 'w-11 h-11')}
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
@@ -13146,7 +13216,7 @@ Hành động này không thể hoàn tác.`)) return;
       } else {
         const list = [{ id: 'admin_owner', name: 'Chủ Tiệm (Admin)', role: 'admin' }, ...(state.users || [])]
           .filter(u => {
-            const uid = String(u.id || u.username || '');
+            const uid = normalizeZaloUid(u.id || u.username || '');
             return uid && uid !== myUid;
           }).slice(0, 40);
         if (!list.length) {
@@ -13154,7 +13224,7 @@ Hành động này không thể hoàn tác.`)) return;
           return;
         }
         body.innerHTML = list.map(u => {
-          const uid = String(u.id || u.username);
+          const uid = normalizeZaloUid(u.id || u.username);
           const name = u.name || u.username || uid;
           const role = u.role || 'customer';
           const isFr = friends.includes(uid);
@@ -13173,7 +13243,7 @@ Hành động này không thể hoàn tác.`)) return;
     }
 
     function getDmFileName(uidA, uidB) {
-      const clean = (s) => String(s || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const clean = (s) => normalizeZaloUid(s).replace(/[^a-zA-Z0-9_-]/g, '_');
       const pair = [clean(uidA), clean(uidB)].sort();
       return `dm_${pair[0]}_${pair[1]}.json`;
     }
@@ -13249,7 +13319,7 @@ Hành động này không thể hoàn tác.`)) return;
       if (!owner || !repo || !token) return;
       try {
         const branch = await resolveRepoBranch(owner, repo, cfg.branch || 'main', token);
-        const fn = getDmFileName(myUid, _zaloDmTarget.uid);
+        const fn = _zaloDmTarget.fileName || getDmFileName(myUid, _zaloDmTarget.uid);
         const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/chat/${encodeURIComponent(fn)}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`;
         const res = await fetch(apiUrl, { headers: getGhHeaders(token, false) });
         if (res.status === 404) {
@@ -13280,7 +13350,7 @@ Hành động này không thể hoàn tác.`)) return;
       const token = (cfg.token || sessionAdminToken || getBuiltInGithubToken()).trim();
       if (!owner || !repo || !token) return false;
       const branch = await resolveRepoBranch(owner, repo, cfg.branch || 'main', token);
-      const fn = getDmFileName(myUid, _zaloDmTarget.uid);
+      const fn = _zaloDmTarget.fileName || getDmFileName(myUid, _zaloDmTarget.uid);
       const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/chat/${encodeURIComponent(fn)}`;
       const body = {
         message: `Tin nhan rieng ${fn}`,
@@ -13456,13 +13526,13 @@ Hành động này không thể hoàn tác.`)) return;
       renderZaloDmMessages(true);
       const ok = await saveZaloDmMessages();
       delete msg._pending;
-      if (!ok) showToast('Gửi tin riêng chưa thành công, thử lại nhé!', 'warning');
+      if (!ok) showToast('Gửi tin riêng chưa lên GitHub (kiểm tra mạng hoặc thử tải lại).', 'warning');
       renderZaloDmMessages(false);
     }
 
-    function openZaloDmModal(uid, name, role = 'customer') {
+    function openZaloDmModal(uid, name, role = 'customer', fileNameOverride = '') {
       if (!currentUser) { showToast('Đăng nhập để nhắn tin riêng 1-1 nhé!', 'warning'); return; }
-      _zaloDmTarget = { uid: String(uid), name: name || 'Thành viên', role };
+      _zaloDmTarget = { uid: normalizeZaloUid(uid), name: name || 'Thành viên', role, fileName: fileNameOverride || '' };
       _zaloDmReplyTo = null; _zaloDmEditingId = null; _zaloDmSearchQ = ''; _zaloDmActiveMenuId = null;
       document.getElementById('zaloProfileModal')?.classList.add('hidden');
       document.getElementById('zaloFriendsModal')?.classList.add('hidden');
@@ -13487,13 +13557,22 @@ Hành động này không thể hoàn tác.`)) return;
 
     function initZaloSocialSystem() {
       updateFriendRequestBadge();
+      if (currentUser) {
+        setTimeout(() => loadZaloInboxThreads(), 1200);
+      }
+      setInterval(() => {
+        if (currentUser && (activeView === 'chat' || !document.getElementById('zaloFriendsModal')?.classList.contains('hidden'))) {
+          loadZaloInboxThreads();
+          updateFriendRequestBadge();
+        }
+      }, 15000);
 
       // Global delegated clicks for opening profiles, friend actions, and DMs
       document.body.addEventListener('click', (e) => {
         const profBtn = e.target.closest('[data-open-zalo-profile]');
         if (profBtn) {
           const uid = profBtn.dataset.openZaloProfile;
-          if (uid) openZaloProfileModal(uid, profBtn.dataset.zaloName || '', profBtn.dataset.zaloRole || 'customer');
+          if (uid) openZaloProfileModal(normalizeZaloUid(uid), profBtn.dataset.zaloName || '', profBtn.dataset.zaloRole || 'customer');
           return;
         }
         const fAct = e.target.closest('[data-zalo-friend-act]');
@@ -13503,7 +13582,7 @@ Hành động này không thể hoàn tác.`)) return;
         }
         const dmBtn = e.target.closest('[data-zalo-open-dm]');
         if (dmBtn) {
-          openZaloDmModal(dmBtn.dataset.zaloOpenDm, dmBtn.dataset.dmName || '', dmBtn.dataset.dmRole || 'customer');
+          openZaloDmModal(normalizeZaloUid(dmBtn.dataset.zaloOpenDm), dmBtn.dataset.dmName || '', dmBtn.dataset.dmRole || 'customer', dmBtn.dataset.dmFile || '');
         }
       });
 
