@@ -5727,14 +5727,18 @@
         document.documentElement.style.removeProperty('--chat-vv-top');
         document.documentElement.style.removeProperty('--chat-vv-h');
         document.documentElement.style.removeProperty('--chat-header-pad');
+        if (typeof resetChatViewportCache === 'function') resetChatViewportCache();
       }
       try { updateStickyMiniCartBar(cart.reduce((s, i) => s + i.qty, 0), getCartTotal()); } catch (e) {}
       if (view === 'chat') {
         window.scrollTo(0, 0);
+        if (typeof resetChatViewportCache === 'function') resetChatViewportCache();
         if (typeof adjustChatViewportHeight === 'function') {
+          adjustChatViewportHeight(false);
           requestAnimationFrame(() => {
-            adjustChatViewportHeight();
-            setTimeout(adjustChatViewportHeight, 120);
+            adjustChatViewportHeight(false);
+            setTimeout(() => adjustChatViewportHeight(false), 120);
+            setTimeout(() => adjustChatViewportHeight(false), 320);
           });
         }
         openCommunityChatView();
@@ -11104,6 +11108,13 @@
       let _chatVvRaf = null;
       let _chatKbTimer = null;
 
+      function resetChatViewportCache() {
+        _lastVvTop = -1;
+        _lastVvH = -1;
+        _lastHdrPad = -1;
+        _lastKbOpen = null;
+      }
+
       function adjustChatViewportHeight(allowAutoScroll = false) {
         if (activeView !== 'chat') return;
         const shell = document.getElementById('chatShellCard');
@@ -11140,7 +11151,8 @@
             _lastVvH = vvH;
             document.documentElement.style.setProperty('--chat-vv-h', vvH + 'px');
           }
-          if (Math.abs(headerPad - _lastHdrPad) >= 2) {
+          const curHdrVar = document.documentElement.style.getPropertyValue('--chat-header-pad');
+          if (Math.abs(headerPad - _lastHdrPad) >= 2 || !curHdrVar) {
             _lastHdrPad = headerPad;
             document.documentElement.style.setProperty('--chat-header-pad', headerPad + 'px');
           }
@@ -12798,6 +12810,11 @@ Hành động này không thể hoàn tác.`)) return;
     async function saveUserSocialFields(rec) {
       if (!rec) return false;
       if (rec.id === 'admin_owner' || rec.role === 'admin') {
+        const callerIsAdmin = !!(currentUser && (currentUser.role === 'admin' || isAdminAliasUid(currentUser.id) || isAdminAliasUid(currentUser.username)));
+        if (!callerIsAdmin) {
+          // Non-admin customers must NEVER call pushToGitHub(); Admin sees requests via getEffectiveIncomingRequests()!
+          return true;
+        }
         if (!state.settings) state.settings = {};
         state.settings.adminCover = rec.cover || '';
         state.settings.adminBio = rec.bio || '';
@@ -13054,7 +13071,10 @@ Hành động này không thể hoàn tác.`)) return;
       }
 
       await saveUserSocialFields(me);
-      if (other) await saveUserSocialFields(other);
+      const callerIsAdmin = !!(currentUser && (currentUser.role === 'admin' || isAdminAliasUid(currentUser.id) || isAdminAliasUid(currentUser.username)));
+      if (other && (callerIsAdmin || !isAdminAliasUid(other.id || other.username))) {
+        await saveUserSocialFields(other);
+      }
       updateFriendRequestBadge();
       if (_zaloViewingUid === targetUid && !document.getElementById('zaloProfileModal')?.classList.contains('hidden')) {
         openZaloProfileModal(targetUid);
