@@ -1,0 +1,17 @@
+{
+  "pinnedId": null,
+  "messages": [
+    {
+      "id": "dm_1798795801173_7ld6",
+      "fromUid": "u_1795367904988",
+      "toUid": "u_admin",
+      "text": "Hi",
+      "mediaType": "text",
+      "mediaUrl": "",
+      "replyTo": null,
+      "reactions": {},
+      "createdAt": "2027-01-01T09:30:01.173Z",
+      "_pending": true
+    }
+  ]
+}
