@@ -12,7 +12,7 @@
   "paymentMethod": "cod",
   "transferMemo": "",
   "paymentStatus": "unpaid",
-  "status": "pending",
+  "status": "preparing",
   "createdAt": "2026-12-31T14:59:26.304Z",
   "receiptImage": "",
   "items": [
