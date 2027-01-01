@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>SunnyTea — Trà Sữa, Mì Cay & Ăn Vặt Đặt Online</title>
   <meta name="description" content="Đặt trà sữa trân châu đường đen, trà trái cây, mì cay 7 cấp độ và bánh tráng trộn nóng hổi giao tận tay tại SunnyTea." />
   <meta name="theme-color" content="#f97316" />
@@ -667,10 +667,67 @@
     }
     .rec-dot { animation: recPulse 1s ease-in-out infinite; }
     .chat-audio-player { height: 34px; max-width: 230px; width: 100%; border-radius: 999px; }
+    html.chat-mode-active,
     body.chat-mode-active {
       overflow: hidden !important;
-      height: 100dvh;
-      overscroll-behavior: none;
+      height: 100% !important;
+      overscroll-behavior: none !important;
+    }
+    body.chat-mode-active {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      touch-action: manipulation;
+    }
+    /* When iPhone keyboard is actively open inside Chat, hide site header so messages + composer fit flush above keyboard */
+    body.chat-mode-active.chat-kb-open header,
+    body.chat-mode-active.chat-kb-open .announcement-marquee-wrap,
+    body.chat-mode-active.chat-kb-open #shopClosedBanner {
+      display: none !important;
+    }
+    /* Native-app edge-to-edge chat sheet on mobile */
+    @media (max-width: 767px) {
+      body.chat-mode-active #viewChat {
+        position: fixed !important;
+        left: 0 !important;
+        right: 0 !important;
+        top: var(--chat-vv-top, 0px) !important;
+        height: 100vh;
+        height: var(--chat-vv-h, 100dvh) !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: var(--chat-header-pad, 0px) 0 0 0 !important;
+        margin: 0 !important;
+        z-index: 35 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        background: #f8fafc;
+      }
+      body.chat-mode-active #viewChat.hidden {
+        display: none !important;
+      }
+      body.chat-mode-active #chatShellCard {
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        border-radius: 0 !important;
+        border-left: 0 !important;
+        border-right: 0 !important;
+        border-bottom: 0 !important;
+        box-shadow: none !important;
+      }
+      body.chat-mode-active:not(.chat-kb-open) #chatComposerForm {
+        padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px)) !important;
+      }
+      body.chat-mode-active.chat-kb-open #chatComposerForm {
+        padding-bottom: 0.45rem !important;
+      }
+      /* Crisp focus ring on mobile input without ugly thick blue border */
+      #chatTextInput:focus {
+        box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.35) !important;
+        border-color: #38bdf8 !important;
+      }
     }
     body.chat-mode-active footer,
     body.chat-mode-active #floatingContactWrap,
@@ -746,6 +803,21 @@
     #productGrid.menu-compact-mode .product-card img {
       height: 118px !important;
     }
+    /* Cross-browser backdrop-filter prefix for older Safari/WebViews */
+    [class*="backdrop-blur"] {
+      -webkit-backdrop-filter: blur(8px);
+    }
+    /* Prevent horizontal overflow across Samsung Internet / Firefox / Android WebView */
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    /* Ensure touch targets feel instant without 300ms delay across all mobile browsers */
+    button, a, input, select, textarea {
+      touch-action: manipulation;
+    }
     mark.chat-hl {
       background: #fef08a;
       color: #713f12;
@@ -762,6 +834,16 @@
       color: #ea580c;
       text-shadow: 0 2px 8px rgba(255,255,255,0.95);
       animation: floatPlusOne 0.75s cubic-bezier(.22,1,.36,1) forwards;
+    }
+    /* Cross-browser flex scroll fix (Firefox, Safari, Samsung Internet, Zalo WebView) */
+    #chatShellCard,
+    #chatMessagesList {
+      min-height: 0;
+      min-width: 0;
+    }
+    #chatMessagesList {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
     }
     #chatMessagesList {
       overscroll-behavior: contain;
@@ -1308,7 +1390,7 @@
 
     <!-- ==================== VIEW 2.5: COMMUNITY CHAT (PRO MODERN UI) ==================== -->
     <section id="viewChat" class="hidden max-w-4xl mx-auto px-1.5 sm:px-6 py-1.5 sm:py-3 w-full">
-      <div id="chatShellCard" class="bg-[#f8fafc] rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-lg overflow-hidden flex flex-col" style="height: calc(100dvh - 135px);">
+      <div id="chatShellCard" class="bg-[#f8fafc] rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-lg overflow-hidden flex flex-col" style="height: calc(100vh - 135px); height: calc(100dvh - 135px);">
         <!-- Chat Top Header (Clean Glass UI) -->
         <div class="shrink-0 px-3.5 sm:px-5 py-2.5 sm:py-3 bg-white/95 backdrop-blur-md border-b border-slate-200/80 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -3429,6 +3511,32 @@
       return Number(digits) || 0;
     }
 
+    async function safeCopyText(text) {
+      const val = String(text || '');
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(val);
+          return true;
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.top = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, val.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -5424,7 +5532,14 @@
         renderMyOrders();
         syncOrdersFromGoogleSheet(false);
       }
+      document.documentElement.classList.toggle('chat-mode-active', view === 'chat');
       document.body.classList.toggle('chat-mode-active', view === 'chat');
+      if (view !== 'chat') {
+        document.body.classList.remove('chat-kb-open');
+        document.documentElement.style.removeProperty('--chat-vv-top');
+        document.documentElement.style.removeProperty('--chat-vv-h');
+        document.documentElement.style.removeProperty('--chat-header-pad');
+      }
       try { updateStickyMiniCartBar(cart.reduce((s, i) => s + i.qty, 0), getCartTotal()); } catch (e) {}
       if (view === 'chat') {
         window.scrollTo(0, 0);
@@ -10791,23 +10906,84 @@
         }, { passive: true });
       })();
 
+      let _chatBaseInnerH = window.innerHeight;
       function adjustChatViewportHeight() {
         if (activeView !== 'chat') return;
         const shell = document.getElementById('chatShellCard');
         if (!shell) return;
-        const rect = shell.getBoundingClientRect();
-        const vh = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : window.innerHeight;
-        const topOffset = Math.max(0, rect.top);
-        const h = Math.max(260, Math.floor(vh - topOffset - 8));
-        shell.style.height = h + 'px';
+        const isMobile = window.innerWidth < 768;
+        const vv = window.visualViewport;
+        const vvH = (vv && vv.height) ? Math.round(vv.height) : window.innerHeight;
+        const vvTop = (vv && typeof vv.offsetTop === 'number') ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+
+        if (isMobile) {
+          // Track tallest observed viewport when keyboard is closed
+          const inputFocused = document.activeElement && document.activeElement.id === 'chatTextInput';
+          if (!inputFocused && vvH > _chatBaseInnerH - 60) {
+            _chatBaseInnerH = Math.max(_chatBaseInnerH, vvH);
+          }
+          const kbHeight = _chatBaseInnerH - vvH;
+          const kbOpen = inputFocused || kbHeight > 120;
+          document.body.classList.toggle('chat-kb-open', kbOpen);
+
+          let headerPad = 0;
+          if (!kbOpen) {
+            const hdr = document.querySelector('header');
+            headerPad = hdr ? Math.ceil(hdr.getBoundingClientRect().height) : 0;
+          }
+          document.documentElement.style.setProperty('--chat-vv-top', vvTop + 'px');
+          document.documentElement.style.setProperty('--chat-vv-h', vvH + 'px');
+          document.documentElement.style.setProperty('--chat-header-pad', headerPad + 'px');
+          shell.style.height = '100%';
+          if (window.scrollY !== 0) window.scrollTo(0, 0);
+        } else {
+          document.body.classList.remove('chat-kb-open');
+          const rect = shell.getBoundingClientRect();
+          const topOffset = Math.max(0, rect.top);
+          shell.style.height = Math.max(320, Math.floor(vvH - topOffset - 12)) + 'px';
+        }
+
         const wrap = document.getElementById('chatMessagesList');
-        if (wrap && (wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight) < 120) {
+        if (wrap && (wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight) < 160) {
           wrap.scrollTop = wrap.scrollHeight;
         }
       }
       window.addEventListener('resize', adjustChatViewportHeight);
+      window.addEventListener('orientationchange', () => {
+        setTimeout(() => {
+          _chatBaseInnerH = window.innerHeight;
+          if (activeView === 'chat') adjustChatViewportHeight();
+        }, 200);
+      });
       if (window.visualViewport) {
         window.visualViewport.addEventListener('resize', adjustChatViewportHeight);
+        window.visualViewport.addEventListener('scroll', () => {
+          if (activeView === 'chat') adjustChatViewportHeight();
+        });
+      }
+      const _chatInpKb = document.getElementById('chatTextInput');
+      if (_chatInpKb) {
+        _chatInpKb.addEventListener('focus', () => {
+          if (activeView !== 'chat') return;
+          document.body.classList.add('chat-kb-open');
+          [0, 60, 180, 320, 480].forEach(ms => setTimeout(() => {
+            if (activeView !== 'chat') return;
+            window.scrollTo(0, 0);
+            adjustChatViewportHeight();
+          }, ms));
+        });
+        _chatInpKb.addEventListener('blur', () => {
+          if (activeView !== 'chat') return;
+          [80, 220, 380].forEach(ms => setTimeout(() => {
+            if (activeView !== 'chat') return;
+            const stillFocused = document.activeElement && document.activeElement.id === 'chatTextInput';
+            if (!stillFocused) {
+              document.body.classList.remove('chat-kb-open');
+              window.scrollTo(0, 0);
+              adjustChatViewportHeight();
+            }
+          }, ms));
+        });
       }
 
       // Visual ❤️ burst on double-tap/double-click any chat bubble
@@ -12875,7 +13051,7 @@ ${window.location.origin}${window.location.pathname}`;
           const copyBtn = e.target.closest('[data-chat-order-copy]');
           if (copyBtn) {
             const oid = copyBtn.dataset.chatOrderCopy;
-            try { navigator.clipboard.writeText(oid); } catch (err) {}
+            safeCopyText(oid);
             showToast(`📋 Đã copy mã đơn #${oid}`, 'success');
             return;
           }
