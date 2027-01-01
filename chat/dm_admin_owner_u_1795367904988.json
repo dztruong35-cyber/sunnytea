@@ -13,6 +13,19 @@
       "reactions": {},
       "createdAt": "2027-01-01T11:04:28.695Z",
       "_pending": true
+    },
+    {
+      "id": "dm_1798802805813_qx14",
+      "fromUid": "admin_owner",
+      "toUid": "u_1795367904988",
+      "text": "Ê",
+      "mediaType": "text",
+      "mediaUrl": "",
+      "voiceDuration": 0,
+      "replyTo": null,
+      "reactions": {},
+      "createdAt": "2027-01-01T11:26:45.813Z",
+      "_pending": true
     }
   ]
 }
