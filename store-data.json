@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T09:29:14.930Z",
+  "updatedAt": "2027-01-01T11:26:38.626Z",
   "settings": {
     "shopName": "Tiệm Trà Sữa & Ăn Vặt Nhà Sunny",
     "bankName": "MB Bank (Ngân hàng Quân Đội)",
@@ -81,9 +81,7 @@
     "adminBio": "Chào mừng bạn đến với Tiệm Trà Sữa & Ăn Vặt Nhà Sunny! 🧋",
     "adminFriends": [],
     "adminFriendReqIn": [],
-    "adminFriendReqOut": [
-      "u_1795367904988"
-    ]
+    "adminFriendReqOut": []
   },
   "content": {
     "headerTagline": "Đặt online • Giao nóng tận tay",
