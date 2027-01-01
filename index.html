@@ -455,6 +455,114 @@
       animation: vipShimmer 2.2s linear infinite;
       box-shadow: 0 2px 12px rgba(245, 158, 11, 0.5);
     }
+
+    /* Epic VIP Avatar Aura Rings & 7-Color Rainbow Flashing Names */
+    @keyframes vipSpinRing {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes vipRainbowShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes vipFloatCrown {
+      0%, 100% { transform: translateY(0) rotate(-6deg); }
+      50% { transform: translateY(-2.5px) rotate(6deg); }
+    }
+    @keyframes vipFlashGlow {
+      0%, 100% { filter: brightness(1) drop-shadow(0 0 2px rgba(255,255,255,0.2)); }
+      50% { filter: brightness(1.28) drop-shadow(0 0 6px rgba(244,114,182,0.85)); }
+    }
+    .vip-avatar-frame {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      padding: 2.5px;
+      flex-shrink: 0;
+    }
+    .vip-avatar-frame::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      z-index: 0;
+    }
+    .vip-avatar-frame > .vip-avatar-inner {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+    }
+    .vip-avatar-frame.ring-diamond::before {
+      background: conic-gradient(from 0deg, #06b6d4, #3b82f6, #818cf8, #e0f2fe, #06b6d4);
+      animation: vipSpinRing 2.6s linear infinite;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+    }
+    .vip-avatar-frame.ring-supervip::before {
+      background: conic-gradient(from 0deg, #ff004c, #ff8a00, #ffe600, #00e676, #00b8ff, #8c2bff, #ff00d4, #ff004c);
+      animation: vipSpinRing 1.8s linear infinite;
+      box-shadow: 0 0 15px rgba(251, 191, 36, 0.85), 0 0 6px rgba(236, 72, 153, 0.7);
+    }
+    .vip-avatar-frame.ring-admin::before {
+      background: conic-gradient(from 0deg, #f59e0b, #fde047, #ea580c, #fef08a, #f59e0b);
+      animation: vipSpinRing 3.2s linear infinite;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
+    }
+    .vip-corner-badge {
+      position: absolute;
+      z-index: 3;
+      line-height: 1;
+      pointer-events: none;
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.4));
+    }
+    .vip-corner-badge.crown-top {
+      top: -9px;
+      left: 50%;
+      margin-left: -7px;
+      font-size: 13px;
+      animation: vipFloatCrown 1.8s ease-in-out infinite;
+    }
+    .vip-corner-badge.gem-br {
+      bottom: -3px;
+      right: -3px;
+      font-size: 11px;
+    }
+    .vip-name-supervip {
+      background: linear-gradient(90deg, #ff004c, #ff7a00, #ffd400, #00d66f, #00a2ff, #8e24ff, #ff00c8, #ff004c);
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+      font-weight: 900 !important;
+      animation: vipRainbowShift 2.2s linear infinite, vipFlashGlow 1.1s ease-in-out infinite;
+    }
+    .vip-name-diamond {
+      background: linear-gradient(90deg, #0284c7, #06b6d4, #6366f1, #a855f7, #0284c7);
+      background-size: 260% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+      font-weight: 900 !important;
+      animation: vipRainbowShift 2.8s linear infinite;
+    }
+    .vip-name-admin {
+      background: linear-gradient(90deg, #b45309, #f59e0b, #ef4444, #f59e0b, #b45309);
+      background-size: 260% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+      font-weight: 900 !important;
+      animation: vipRainbowShift 3s linear infinite;
+    }
     @keyframes vipSpinHalo {
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
@@ -4940,15 +5048,26 @@
       avatar.classList.remove('rank-avatar-diamond', 'rank-avatar-supervip');
       if (currentUser) {
         const isAdmin = currentUser.role === 'admin';
+        const myAv = isAdmin ? (state.settings?.adminAvatar || currentUser.avatar || '') : (currentUser.avatar || '');
         if (isAdmin) {
           label.textContent = currentUser.fullName;
-          avatar.textContent = '👑';
+          if (myAv) {
+            avatar.innerHTML = `<img src="${escapeHtml(myAv)}" alt="Avatar" class="w-full h-full object-cover rounded-full" />`;
+            avatar.classList.add('overflow-hidden', 'p-0');
+          } else {
+            avatar.textContent = '👑';
+          }
         } else {
           const totalSpent = getUserTotalSpent(currentUser);
           const rank = getMemberRank(totalSpent);
           const prefix = rank.id === 'sieuvip' ? '👑 ' : (rank.id === 'kimcuong' ? '💎 ' : '');
           label.textContent = `${prefix}${currentUser.fullName}`;
-          avatar.textContent = (rank.id === 'sieuvip' || rank.id === 'kimcuong') ? rank.icon : currentUser.fullName.charAt(0).toUpperCase();
+          if (myAv) {
+            avatar.innerHTML = `<img src="${escapeHtml(myAv)}" alt="Avatar" class="w-full h-full object-cover rounded-full" />`;
+            avatar.classList.add('overflow-hidden', 'p-0');
+          } else {
+            avatar.textContent = (rank.id === 'sieuvip' || rank.id === 'kimcuong') ? rank.icon : currentUser.fullName.charAt(0).toUpperCase();
+          }
           if (rank.avatarCls) avatar.classList.add(rank.avatarCls);
         }
         navAdmin.classList.toggle('hidden', !isAdmin);
@@ -5818,11 +5937,27 @@
         <div class="w-full space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center gap-4">
-              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-400 to-rose-500 text-white flex items-center justify-center text-2xl font-black shadow-md shrink-0 ${tier.avatarCls}">
-                ${currentUser.role === 'admin' ? '👑' : ((tier.id === 'sieuvip' || tier.id === 'kimcuong') ? tier.icon : escapeHtml(currentUser.fullName.charAt(0).toUpperCase()))}
-              </div>
+              ${(() => {
+                const isAdm = currentUser.role === 'admin';
+                const avSrc = isAdm ? (state.settings?.adminAvatar || currentUser.avatar || '') : (currentUser.avatar || '');
+                const ringCls = isAdm ? 'ring-admin' : (tier.id === 'sieuvip' ? 'ring-supervip' : (tier.id === 'kimcuong' ? 'ring-diamond' : ''));
+                const badgeHtml = isAdm ? '<span class="vip-corner-badge crown-top">👑</span>' : (tier.id === 'sieuvip' ? '<span class="vip-corner-badge crown-top">👑</span>' : (tier.id === 'kimcuong' ? '<span class="vip-corner-badge gem-br">💎</span>' : ''));
+                const fallback = isAdm ? '👑' : ((tier.id === 'sieuvip' || tier.id === 'kimcuong') ? tier.icon : escapeHtml(currentUser.fullName.charAt(0).toUpperCase()));
+                const inner = avSrc
+                  ? `<img src="${escapeHtml(avSrc)}" alt="Avatar" class="w-full h-full object-cover" />`
+                  : `<div class="w-full h-full bg-gradient-to-br from-orange-400 to-rose-500 text-white flex items-center justify-center text-2xl font-black ${tier.avatarCls}">${fallback}</div>`;
+                return `
+                  <div class="relative shrink-0 group">
+                    <input id="profileAvatarFileInput" type="file" accept="image/*" class="hidden" />
+                    <button type="button" id="btnChangeAvatar" title="Bấm để đổi ảnh đại diện" class="${ringCls ? ('vip-avatar-frame ' + ringCls) : 'relative rounded-full p-0.5 bg-orange-200'} w-16 h-16 cursor-pointer transition active:scale-95">
+                      ${badgeHtml}
+                      <div class="vip-avatar-inner bg-white">${inner}</div>
+                      <span class="absolute -bottom-1 -right-1 z-10 w-6 h-6 rounded-full bg-slate-900/85 text-white text-[11px] flex items-center justify-center border-2 border-white shadow-sm">📷</span>
+                    </button>
+                  </div>`;
+              })()}
               <div>
-                <div class="font-extrabold text-lg text-cocoa">${escapeHtml(currentUser.fullName)}</div>
+                <div class="font-extrabold text-lg text-cocoa ${currentUser.role === 'admin' ? 'vip-name-admin' : (tier.id === 'sieuvip' ? 'vip-name-supervip' : (tier.id === 'kimcuong' ? 'vip-name-diamond' : ''))}">${escapeHtml(currentUser.fullName)}</div>
                 <div class="text-xs text-stone-500 mt-0.5">
                   📱 ${escapeHtml(currentUser.phone)} • 🎂 Ngày sinh: ${escapeHtml(currentUser.dob || 'Chưa cập nhật')}
                 </div>
@@ -6856,8 +6991,70 @@
       };
       document.getElementById('btnAccLogout').addEventListener('click', doLogout);
       document.getElementById('btnAdminLogout').addEventListener('click', doLogout);
+      async function compressAvatarFile(file, maxSide = 180) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              const s = Math.min(img.width, img.height);
+              const sx = Math.floor((img.width - s) / 2);
+              const sy = Math.floor((img.height - s) / 2);
+              canvas.width = maxSide;
+              canvas.height = maxSide;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, sx, sy, s, s, 0, 0, maxSide, maxSide);
+              resolve(canvas.toDataURL('image/jpeg', 0.78));
+            };
+            img.onerror = reject;
+            img.src = reader.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
       document.getElementById('customerProfileCard').addEventListener('click', (e) => {
         if (e.target.closest('#btnProfileLogout')) doLogout();
+        if (e.target.closest('#btnChangeAvatar')) {
+          document.getElementById('profileAvatarFileInput')?.click();
+        }
+      });
+      document.getElementById('customerProfileCard').addEventListener('change', async (e) => {
+        if (!e.target || e.target.id !== 'profileAvatarFileInput') return;
+        const file = e.target.files?.[0];
+        if (!file || !currentUser) return;
+        if (!file.type.startsWith('image/')) {
+          showToast('Vui lòng chọn file ảnh hợp lệ!', 'error');
+          return;
+        }
+        try {
+          const dataUrl = await compressAvatarFile(file, 180);
+          currentUser.avatar = dataUrl;
+          if (currentUser.role === 'admin') {
+            state.settings.adminAvatar = dataUrl;
+            saveState();
+            updateAuthUI();
+            renderMyOrders();
+            if (typeof renderChatMessages === 'function') renderChatMessages(false);
+            showToast('✅ Đã đổi avatar Chủ Tiệm!', 'success');
+            try { await pushToGitHub(true, 'Cap nhat avatar Admin'); } catch (e2) {}
+          } else {
+            const idx = (state.users || []).findIndex(u => String(u.id || u.username) === String(currentUser.id || currentUser.username) || (u.username && u.username === currentUser.username));
+            if (idx >= 0) state.users[idx].avatar = dataUrl;
+            saveState();
+            updateAuthUI();
+            renderMyOrders();
+            if (typeof renderChatMessages === 'function') renderChatMessages(false);
+            showToast('✅ Đã đổi ảnh đại diện — hiện ngay trong phòng chat!', 'success');
+            try { await upsertUserToGitHub(currentUser, 'Cap nhat avatar @' + (currentUser.username || 'user')); } catch (e2) {}
+          }
+          if (chatBroadcast) chatBroadcast.postMessage({ type: 'mod_update' });
+        } catch (err) {
+          showToast('Không xử lý được ảnh này — thử chọn ảnh khác nhé!', 'error');
+        }
+        e.target.value = '';
       });
       document.getElementById('btnPromptLoginFromOrders').addEventListener('click', () => {
         pendingAuthRedirect = 'orders';
@@ -9321,14 +9518,27 @@
         }
         const isMine = !!(myUid && String(m.userId || '') === myUid);
         const canDelete = isMine || isAdmin;
-        const avatarEmoji = m.senderRole === 'admin' ? '👑' : (m.senderRankId === 'sieuvip' ? '🌟' : m.senderRankId === 'kimcuong' ? '💎' : '🧋');
-        const avatarCls = m.senderRole === 'admin'
+        const isAdmMsg = m.senderRole === 'admin';
+        const isSuperVipMsg = !isAdmMsg && m.senderRankId === 'sieuvip';
+        const isDiamondMsg = !isAdmMsg && m.senderRankId === 'kimcuong';
+        const matchedUser = !isAdmMsg ? (state.users || []).find(u => String(u.id || u.username) === String(m.userId) || (m.username && u.username === m.username)) : null;
+        const avatarImg = isAdmMsg
+          ? (state.settings?.adminAvatar || m.senderAvatar || '')
+          : ((matchedUser && matchedUser.avatar) || (isMine && currentUser && currentUser.avatar) || m.senderAvatar || '');
+        const avatarEmoji = isAdmMsg ? '👑' : (isSuperVipMsg ? '🌟' : isDiamondMsg ? '💎' : '🧋');
+        const avatarCls = isAdmMsg
           ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white'
-          : m.senderRankId === 'sieuvip'
+          : isSuperVipMsg
             ? 'rank-avatar-supervip text-white'
-            : m.senderRankId === 'kimcuong'
+            : isDiamondMsg
               ? 'rank-avatar-diamond text-white'
               : 'bg-sky-100 text-sky-700';
+        const ringCls = isAdmMsg ? 'ring-admin' : (isSuperVipMsg ? 'ring-supervip' : (isDiamondMsg ? 'ring-diamond' : ''));
+        const badgeCorner = isAdmMsg ? '<span class="vip-corner-badge crown-top">👑</span>' : (isSuperVipMsg ? '<span class="vip-corner-badge crown-top">👑</span>' : (isDiamondMsg ? '<span class="vip-corner-badge gem-br">💎</span>' : ''));
+        const nameCls = isAdmMsg ? 'vip-name-admin' : (isSuperVipMsg ? 'vip-name-supervip' : (isDiamondMsg ? 'vip-name-diamond' : 'text-slate-700'));
+        const avatarHtml = ringCls
+          ? `<div class="vip-avatar-frame ${ringCls} w-9 h-9 mb-1">${badgeCorner}<div class="vip-avatar-inner ${avatarImg ? 'bg-white' : avatarCls}">${avatarImg ? `<img src="${escapeHtml(avatarImg)}" alt="av" class="w-full h-full object-cover" />` : `<span class="text-sm font-black">${avatarEmoji}</span>`}</div></div>`
+          : `<div class="w-8 h-8 rounded-full ${avatarImg ? 'overflow-hidden border border-slate-200 bg-white' : avatarCls} flex items-center justify-center text-sm font-black shrink-0 shadow-xs mb-1">${avatarImg ? `<img src="${escapeHtml(avatarImg)}" alt="av" class="w-full h-full object-cover" />` : avatarEmoji}</div>`;
 
         const bubbleCls = isMine ? 'chat-bubble-mine' : (m.senderRole === 'admin' ? 'chat-bubble-admin' : 'chat-bubble-other');
 
@@ -9423,9 +9633,12 @@
 
         html.push(`
           <div id="chatMsg_${escapeHtml(m.id)}" class="flex items-end gap-2 ${isMine ? 'justify-end' : 'justify-start'}">
-            ${!isMine ? `<div class="w-8 h-8 rounded-full ${avatarCls} flex items-center justify-center text-sm font-black shrink-0 shadow-xs mb-1">${avatarEmoji}</div>` : ''}
+            ${!isMine ? avatarHtml : ''}
             <div class="max-w-[82%] sm:max-w-[70%] flex flex-col ${isMine ? 'items-end' : 'items-start'}">
-              ${!isMine ? `<div class="flex items-center gap-1.5 mb-0.5 px-1 flex-wrap"><span class="text-[11px] font-extrabold text-slate-700">${escapeHtml(m.senderName || 'Khách')}</span>${getChatRankBadge(m)}</div>` : ''}
+              ${!isMine
+                ? `<div class="flex items-center gap-1.5 mb-0.5 px-1 flex-wrap"><span class="text-[11.5px] font-extrabold ${nameCls}">${escapeHtml(m.senderName || 'Khách')}</span>${getChatRankBadge(m)}</div>`
+                : ((isAdmMsg || isSuperVipMsg || isDiamondMsg) ? `<div class="flex items-center gap-1.5 mb-0.5 px-1 flex-wrap justify-end"><span class="text-[11px] font-extrabold ${nameCls}">${escapeHtml(m.senderName || 'Tôi')}</span>${getChatRankBadge(m)}</div>` : '')
+              }
               <div data-chat-bubble="${escapeHtml(m.id)}" class="relative ${(m.mediaType === 'sticker' || ((m.mediaType === 'image' || m.mediaType === 'video') && !m.text && !m.replyTo && !m.pinned)) ? 'bg-transparent p-0 shadow-none border-0' : (m.recalled ? 'bg-slate-100 border border-dashed border-slate-300 text-slate-500 italic rounded-2xl px-3.5 py-2' : (bubbleCls + ' px-3.5 py-2'))} text-[13.5px] sm:text-sm leading-relaxed break-words ${(m.mediaType === 'voice' || m.mediaType === 'sticker' || m.mediaType === 'image' || m.mediaType === 'video' || m.recalled) ? 'select-none' : 'select-text'}">
                 ${m.recalled ? `<div class="text-xs font-medium">🚫 Tin nhắn đã được thu hồi</div>` : `
                 ${m.pinned ? `<div class="text-[10px] font-black mb-1 ${isMine ? 'text-amber-200' : 'text-amber-600'}">📌 Đã ghim</div>` : ''}
@@ -10889,6 +11102,7 @@
         username: currentUser.username || '',
         senderName: currentUser.fullName || currentUser.username || 'Khách hàng',
         senderRole: currentUser.role || 'customer',
+        senderAvatar: currentUser.role === 'admin' ? (state.settings?.adminAvatar || currentUser.avatar || '') : (currentUser.avatar || ''),
         senderRankId: rank ? rank.id : 'dong',
         senderRankName: rank ? rank.name : 'Hạng Đồng',
         text,
