@@ -1414,6 +1414,11 @@
         <!-- Chat Settings, Wallpaper & Admin Controls Popover -->
         <div id="chatThemePopover" class="hidden shrink-0 px-3 py-2.5 bg-white/95 backdrop-blur-sm border-b border-slate-100 flex items-center justify-between gap-2 flex-wrap">
           <div class="w-full flex items-center flex-wrap gap-1.5 pb-2 border-b border-slate-100">
+            <button id="btnChatFriendsModal" type="button" title="Bạn bè, Lời mời & Nhắn tin riêng 1-1" class="px-2.5 h-7 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-[11px] font-extrabold flex items-center gap-1 transition active:scale-95">
+              <span>👥</span>
+              <span>Bạn bè</span>
+              <span id="chatFriendReqBadge" class="hidden px-1.5 rounded-full bg-rose-500 text-white text-[9px] font-black leading-4">0</span>
+            </button>
             <button id="btnChatMuteToggle" type="button" title="Bật/tắt âm báo tin nhắn" class="px-2.5 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-extrabold flex items-center gap-1 transition active:scale-95">🔔</button>
             <button id="btnChatModPanel" type="button" title="Quản lý Admin Chat, Từ cấm & Ban" class="hidden px-2.5 h-7 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-200 text-[11px] font-extrabold transition flex items-center gap-1 active:scale-95">
               <span>🛡️</span>
@@ -1462,6 +1467,7 @@
           <button type="button" data-chat-filter="product" class="chat-filter-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-sky-50 transition">🧋 Món</button>
           <button type="button" data-chat-filter="order" class="chat-filter-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-sky-50 transition">📦 Đơn</button>
           <button type="button" data-chat-filter="starred" class="chat-filter-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-amber-50 transition">⭐ Đã lưu</button>
+          <button type="button" id="btnChatFriendsQuick" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-sky-100 hover:bg-sky-200 text-sky-800 border border-sky-200 transition active:scale-95">👥 Bạn bè</button>
           <button type="button" id="btnChatQuickDrinkPoll" class="shrink-0 ml-auto px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white shadow-xs transition active:scale-95">⚡ Rủ uống</button>
           <button type="button" id="btnChatCreatePoll" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-200 transition">+ Bình chọn</button>
         </div>
@@ -1652,6 +1658,172 @@
         <button id="btnCloseChatLightbox" type="button" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white text-xl font-bold flex items-center justify-center">✕</button>
       </div>
       <img id="chatLightboxImg" src="" alt="Ảnh phóng to" class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain" />
+    </div>
+
+    <!-- ==================== ZALO-STYLE PERSONAL PROFILE MODAL ==================== -->
+    <div id="zaloProfileModal" class="hidden fixed inset-0 z-[140] bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+      <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
+        <!-- Cover Photo Banner -->
+        <div id="zaloProfileCoverWrap" class="relative h-36 sm:h-40 shrink-0 bg-gradient-to-br from-sky-500 via-indigo-500 to-rose-500 overflow-hidden">
+          <img id="zaloProfileCoverImg" src="" alt="Ảnh bìa" class="hidden w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/20 pointer-events-none"></div>
+          <button id="btnCloseZaloProfile" type="button" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/45 hover:bg-black/65 text-white font-black text-base flex items-center justify-center backdrop-blur-xs">×</button>
+          <button id="btnZaloChangeCover" type="button" class="hidden absolute bottom-2.5 right-3 px-2.5 py-1 rounded-full bg-black/55 hover:bg-black/75 text-white text-[10px] font-extrabold backdrop-blur-xs border border-white/25 transition active:scale-95">📷 Đổi ảnh bìa</button>
+          <input id="zaloCoverFileInput" type="file" accept="image/*" class="hidden" />
+        </div>
+
+        <!-- Avatar overlapping Cover -->
+        <div class="px-5 pb-5 overflow-y-auto -mt-12 relative z-10 space-y-4">
+          <div class="flex items-end justify-between gap-3">
+            <div id="zaloProfileAvatarSlot" class="shrink-0"></div>
+            <div id="zaloProfileRoleBadge" class="mb-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200">Thành viên</div>
+          </div>
+
+          <div>
+            <h3 id="zaloProfileName" class="text-xl font-black text-slate-900 leading-tight">Người dùng</h3>
+            <div id="zaloProfileMeta" class="text-[11px] font-bold text-slate-500 mt-0.5">Thành viên SunnyTea</div>
+          </div>
+
+          <!-- Bio Box -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Tiểu sử</span>
+              <button id="btnZaloEditProfileToggle" type="button" class="hidden text-[11px] font-extrabold text-sky-700 hover:underline">✏️ Sửa hồ sơ</button>
+            </div>
+            <p id="zaloProfileBioText" class="text-xs sm:text-[13px] text-slate-700 leading-relaxed whitespace-pre-wrap">Chưa có tiểu sử.</p>
+            <div id="zaloProfileEditBox" class="hidden space-y-2 pt-1">
+              <textarea id="zaloProfileBioInput" rows="2" maxlength="140" placeholder="Viết vài dòng giới thiệu bản thân..." class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-sky-400"></textarea>
+              <div class="flex items-center justify-between gap-2">
+                <button id="btnZaloRemoveCover" type="button" class="hidden text-[10px] font-bold text-rose-600 hover:underline">Gỡ ảnh bìa</button>
+                <div class="flex items-center gap-1.5 ml-auto">
+                  <button id="btnZaloCancelEdit" type="button" class="px-3 py-1 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-600">Hủy</button>
+                  <button id="btnZaloSaveProfile" type="button" class="px-3.5 py-1 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">Lưu hồ sơ</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons (Friend + Direct Message 1-1) -->
+          <div id="zaloProfileActions" class="flex items-center gap-2 pt-1"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== FRIENDS & REQUESTS MODAL ==================== -->
+    <div id="zaloFriendsModal" class="hidden fixed inset-0 z-[141] bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+      <div class="bg-white rounded-3xl max-w-md w-full p-4 sm:p-5 shadow-2xl border border-sky-200 flex flex-col max-h-[82vh] gap-3">
+        <div class="flex items-center justify-between shrink-0">
+          <div>
+            <h3 class="text-base font-black text-slate-900">👥 Bạn bè & Tin nhắn riêng</h3>
+            <p class="text-[11px] font-medium text-slate-500">Kết bạn & nhắn tin 1-1 riêng tư như Zalo</p>
+          </div>
+          <button id="btnCloseZaloFriends" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-black flex items-center justify-center">×</button>
+        </div>
+        <div class="flex gap-1.5 shrink-0">
+          <button type="button" data-zalo-ftab="friends" class="zalo-ftab-btn flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-sky-600 text-white">Bạn bè</button>
+          <button type="button" data-zalo-ftab="requests" class="zalo-ftab-btn flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600">Lời mời <span id="zaloReqTabCount" class="ml-0.5"></span></button>
+          <button type="button" data-zalo-ftab="people" class="zalo-ftab-btn flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-600">Tìm bạn</button>
+        </div>
+        <div id="zaloFriendsListBody" class="flex-1 overflow-y-auto space-y-2 pr-0.5"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 1-ON-1 PRIVATE DIRECT MESSAGE MODAL (ZALO PRO) ==================== -->
+    <div id="zaloDmModal" class="hidden fixed inset-0 z-[142] bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4">
+      <div class="bg-[#eef3f8] rounded-t-3xl sm:rounded-3xl max-w-md w-full h-[90vh] sm:h-[680px] max-h-[94vh] overflow-hidden shadow-2xl border border-slate-200 flex flex-col">
+        <!-- DM Header (clickable avatar/name opens Profile) -->
+        <div class="shrink-0 px-3 py-2.5 bg-gradient-to-r from-sky-600 to-blue-600 text-white flex items-center justify-between gap-2 shadow-sm">
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <button id="btnCloseZaloDm" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-black text-base flex items-center justify-center shrink-0 transition active:scale-90">←</button>
+            <button id="btnZaloDmOpenProfile" type="button" class="flex items-center gap-2 min-w-0 flex-1 text-left">
+              <div id="zaloDmHeaderAvatar" class="shrink-0"></div>
+              <div class="min-w-0">
+                <div id="zaloDmHeaderName" class="text-sm font-black leading-tight truncate">Tin nhắn riêng</div>
+                <div id="zaloDmHeaderSub" class="text-[10px] font-semibold text-sky-100 truncate">🔒 Trò chuyện riêng 1-1</div>
+              </div>
+            </button>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="btnZaloDmSearchToggle" type="button" title="Tìm tin nhắn riêng" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xs transition active:scale-90">🔍</button>
+            <button id="btnZaloDmRefresh" type="button" title="Tải tin mới" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xs transition active:scale-90">🔄</button>
+            <button id="btnZaloDmClearAll" type="button" title="Xóa lịch sử trò chuyện riêng" class="w-8 h-8 rounded-full bg-white/15 hover:bg-rose-500/80 text-white flex items-center justify-center text-xs transition active:scale-90">🗑️</button>
+          </div>
+        </div>
+
+        <!-- DM Search Bar -->
+        <div id="zaloDmSearchWrap" class="hidden shrink-0 px-3 py-2 bg-sky-50 border-b border-sky-200 flex items-center gap-2">
+          <input id="zaloDmSearchInput" type="search" placeholder="Tìm trong cuộc trò chuyện này..." class="flex-1 px-3 py-1.5 rounded-xl border border-sky-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-sky-400" />
+          <button id="btnZaloDmSearchClose" type="button" class="px-2.5 py-1 rounded-xl bg-white border border-sky-200 text-xs font-bold text-slate-600">Đóng</button>
+        </div>
+
+        <!-- DM Pinned Message Banner -->
+        <div id="zaloDmPinnedBar" class="hidden shrink-0 px-3 py-1.5 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="shrink-0 px-1.5 py-0.5 rounded bg-amber-400 text-amber-950 text-[9px] font-black">📌 GHIM</span>
+            <span id="zaloDmPinnedText" class="font-bold text-slate-800 truncate"></span>
+          </div>
+          <button id="btnZaloDmUnpin" type="button" class="shrink-0 text-[10px] font-extrabold text-amber-800 hover:underline">Bỏ</button>
+        </div>
+
+        <!-- DM Messages Stream -->
+        <div id="zaloDmMessagesList" class="flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-2" style="-webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;"></div>
+
+        <!-- DM Reply / Edit Preview Bar -->
+        <div id="zaloDmReplyBar" class="hidden shrink-0 px-3 py-1.5 bg-white border-t border-sky-100 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0 border-l-2 border-sky-500 pl-2">
+            <div id="zaloDmReplyTitle" class="font-black text-sky-700 text-[10px]">Trả lời</div>
+            <div id="zaloDmReplyText" class="text-slate-600 truncate text-[11px]"></div>
+          </div>
+          <button id="btnZaloDmCancelReply" type="button" class="w-6 h-6 rounded-full bg-slate-100 text-slate-500 font-black text-sm flex items-center justify-center shrink-0">×</button>
+        </div>
+
+        <!-- DM Voice Recording Bar -->
+        <div id="zaloDmRecBar" class="hidden shrink-0 px-3 py-2 bg-rose-50 border-t border-rose-200 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs font-extrabold text-rose-700">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+            <span>Đang ghi âm... <span id="zaloDmRecTimer">0:00</span></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btnZaloDmRecCancel" type="button" class="px-2.5 py-1 rounded-full bg-white border border-rose-200 text-rose-600 text-[11px] font-bold">Hủy</button>
+            <button id="btnZaloDmRecSend" type="button" class="px-3 py-1 rounded-full bg-rose-600 text-white text-[11px] font-black">Gửi voice ➤</button>
+          </div>
+        </div>
+
+        <!-- DM Emoji & Sticker Quick Picker -->
+        <div id="zaloDmEmojiBar" class="hidden shrink-0 px-3 py-2 bg-white border-t border-slate-200 space-y-2 max-h-44 overflow-y-auto">
+          <div class="flex flex-wrap gap-1.5 text-xl">
+            <button type="button" data-dm-emoji="❤️" class="hover:scale-125 transition">❤️</button>
+            <button type="button" data-dm-emoji="😂" class="hover:scale-125 transition">😂</button>
+            <button type="button" data-dm-emoji="🥰" class="hover:scale-125 transition">🥰</button>
+            <button type="button" data-dm-emoji="😍" class="hover:scale-125 transition">😍</button>
+            <button type="button" data-dm-emoji="😭" class="hover:scale-125 transition">😭</button>
+            <button type="button" data-dm-emoji="🥺" class="hover:scale-125 transition">🥺</button>
+            <button type="button" data-dm-emoji="👍" class="hover:scale-125 transition">👍</button>
+            <button type="button" data-dm-emoji="🔥" class="hover:scale-125 transition">🔥</button>
+            <button type="button" data-dm-emoji="🧋" class="hover:scale-125 transition">🧋</button>
+            <button type="button" data-dm-emoji="🎉" class="hover:scale-125 transition">🎉</button>
+            <button type="button" data-dm-emoji="🙏" class="hover:scale-125 transition">🙏</button>
+            <button type="button" data-dm-emoji="😎" class="hover:scale-125 transition">😎</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-100">
+            <button type="button" data-dm-sticker="Hi bạn ơi! 👋" class="px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 text-[11px] font-bold">Hi bạn ơi! 👋</button>
+            <button type="button" data-dm-sticker="Oki chốt nhé! 👌" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-bold">Oki chốt! 👌</button>
+            <button type="button" data-dm-sticker="Đang tới liền! 🛵" class="px-2.5 py-1 rounded-full bg-orange-50 hover:bg-orange-100 text-orange-800 text-[11px] font-bold">Đang tới! 🛵</button>
+            <button type="button" data-dm-sticker="Cảm ơn nhiều nha! ❤️" class="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 text-[11px] font-bold">Cảm ơn nha! ❤️</button>
+            <button type="button" data-dm-sticker="Uống trà sữa hông? 🧋" class="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold">Trà sữa hông? 🧋</button>
+          </div>
+        </div>
+
+        <!-- DM Composer Bar (Zalo Pro) -->
+        <form id="zaloDmForm" class="shrink-0 px-2 py-2 bg-white border-t border-slate-200 flex items-center gap-1.5" style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));">
+          <input id="zaloDmImgInput" type="file" accept="image/*" class="hidden" />
+          <button id="btnZaloDmEmoji" type="button" title="Emoji & Câu nhanh" class="shrink-0 w-8 h-8 rounded-full bg-slate-100 hover:bg-amber-100 text-slate-700 flex items-center justify-center text-base transition active:scale-90">😊</button>
+          <button id="btnZaloDmPickImg" type="button" title="Gửi ảnh" class="shrink-0 w-8 h-8 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-700 flex items-center justify-center text-base transition active:scale-90">📷</button>
+          <input id="zaloDmInput" type="text" maxlength="600" placeholder="Tin nhắn..." class="flex-1 min-w-0 px-3.5 py-2 rounded-full border border-slate-200 bg-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400 focus:bg-white" />
+          <button id="btnZaloDmVoice" type="button" title="Ghi âm gửi voice" class="shrink-0 w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-700 flex items-center justify-center text-sm transition active:scale-90">🎙️</button>
+          <button type="submit" class="shrink-0 w-9 h-9 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-black flex items-center justify-center shadow-xs transition active:scale-90">➤</button>
+        </form>
+      </div>
     </div>
 
     <!-- Share Order Card Modal inside Chat -->
@@ -10239,10 +10411,10 @@
 
         html.push(`
           <div id="chatMsg_${escapeHtml(m.id)}" class="flex items-end gap-2 ${isMine ? 'justify-end' : 'justify-start'}">
-            ${!isMine ? avatarHtml : ''}
+            ${!isMine ? `<button type="button" data-open-zalo-profile="${escapeHtml(m.userId || '')}" data-zalo-name="${escapeHtml(m.senderName || 'Thành viên')}" data-zalo-role="${escapeHtml(m.senderRole || 'customer')}" title="Xem trang cá nhân" class="shrink-0 cursor-pointer transition active:scale-90 focus:outline-none">${avatarHtml}</button>` : ''}
             <div class="max-w-[82%] sm:max-w-[70%] flex flex-col ${isMine ? 'items-end' : 'items-start'}">
               ${!isMine
-                ? `<div class="flex items-center gap-1.5 mb-0.5 px-1 flex-wrap"><span class="text-[11.5px] font-extrabold ${nameCls}">${escapeHtml(m.senderName || 'Khách')}</span>${getChatRankBadge(m)}</div>`
+                ? `<div class="flex items-center gap-1.5 mb-0.5 px-1 flex-wrap"><span role="button" tabindex="0" data-open-zalo-profile="${escapeHtml(m.userId || '')}" data-zalo-name="${escapeHtml(m.senderName || 'Thành viên')}" data-zalo-role="${escapeHtml(m.senderRole || 'customer')}" class="cursor-pointer hover:underline text-[11.5px] font-extrabold ${nameCls}">${escapeHtml(m.senderName || 'Khách')}</span>${getChatRankBadge(m)}</div>`
                 : ((isAdmMsg || isSuperVipMsg || isDiamondMsg) ? `<div class="flex items-center gap-1.5 mb-0.5 px-1 flex-wrap justify-end"><span class="text-[11px] font-extrabold ${nameCls}">${escapeHtml(m.senderName || 'Tôi')}</span>${getChatRankBadge(m)}</div>` : '')
               }
               <div data-chat-bubble="${escapeHtml(m.id)}" class="relative ${(m.mediaType === 'sticker' || ((m.mediaType === 'image' || m.mediaType === 'video') && !m.text && !m.replyTo && !m.pinned)) ? 'bg-transparent p-0 shadow-none border-0' : (m.recalled ? 'bg-slate-100 border border-dashed border-slate-300 text-slate-500 italic rounded-2xl px-3.5 py-2' : (bubbleCls + ' px-3.5 py-2'))} text-[13.5px] sm:text-sm leading-relaxed break-words ${(m.mediaType === 'voice' || m.mediaType === 'sticker' || m.mediaType === 'image' || m.mediaType === 'video' || m.recalled) ? 'select-none' : 'select-text'}">
@@ -10318,7 +10490,7 @@
           return;
         }
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const files = (await res.json()).filter(f => f && f.type === 'file' && /\.json$/i.test(f.name))
+        const files = (await res.json()).filter(f => f && f.type === 'file' && /\.json$/i.test(f.name) && !f.name.startsWith('dm_'))
           .sort((a, b) => a.name.localeCompare(b.name))
           .slice(-60);
 
@@ -10455,7 +10627,7 @@
       if (!listRes.ok) return { ok: false, deleted: 0, error: 'HTTP ' + listRes.status };
       const entries = await listRes.json();
       if (!Array.isArray(entries)) return { ok: true, deleted: 0 };
-      const targets = entries.filter(e => e && e.type === 'file' && e.name && e.name.endsWith('.json'));
+      const targets = entries.filter(e => e && e.type === 'file' && e.name && e.name.endsWith('.json') && !e.name.startsWith('dm_'));
       let deleted = 0;
       // Delete sequentially to prevent GitHub 409 SHA conflicts on main branch
       for (const f of targets) {
@@ -12534,6 +12706,946 @@ Hành động này không thể hoàn tác.`)) return;
       bar.classList.add('mini-cart-bump');
     }
 
+    // ==================== ZALO-STYLE PROFILE, FRIENDS & 1-ON-1 DM ====================
+    let _zaloViewingUid = null;
+    let _zaloFriendsTab = 'friends';
+    let _zaloDmTarget = null;
+    let _zaloDmMessages = [];
+    let _zaloDmSha = null;
+    let _zaloDmTimer = null;
+
+    function getMyChatUid() {
+      if (!currentUser) return '';
+      if (currentUser.role === 'admin') return 'admin_owner';
+      return String(currentUser.id || currentUser.username || '').trim();
+    }
+
+    function getUserRecordByUid(uid) {
+      if (!uid) return null;
+      if (uid === 'admin_owner' || uid === 'admin') {
+        const s = state.settings || {};
+        return {
+          id: 'admin_owner',
+          name: 'Chủ Tiệm (Admin)',
+          role: 'admin',
+          avatar: s.adminAvatar || '',
+          cover: s.adminCover || '',
+          bio: s.adminBio || 'Chào mừng bạn đến với Tiệm Trà Sữa & Ăn Vặt Nhà Sunny! 🧋',
+          friends: Array.isArray(s.adminFriends) ? s.adminFriends : [],
+          friendRequestsIn: Array.isArray(s.adminFriendReqIn) ? s.adminFriendReqIn : [],
+          friendRequestsOut: Array.isArray(s.adminFriendReqOut) ? s.adminFriendReqOut : []
+        };
+      }
+      const u = (state.users || []).find(x => String(x.id || x.username) === String(uid));
+      if (u) return u;
+      if (currentUser && String(currentUser.id || currentUser.username) === String(uid)) return currentUser;
+      return null;
+    }
+
+    function getLiveRankForUid(uid, fallbackRole) {
+      if (uid === 'admin_owner' || fallbackRole === 'admin') return { id: 'admin', name: 'Chủ Tiệm', icon: '👑', ring: 'ring-admin', nameCls: 'vip-name-admin' };
+      const u = getUserRecordByUid(uid);
+      if (u && typeof getMemberRank === 'function' && typeof getUserTotalSpent === 'function') {
+        const r = getMemberRank(getUserTotalSpent(u));
+        if (r.id === 'supervip') return { ...r, ring: 'ring-supervip', nameCls: 'vip-name-supervip' };
+        if (r.id === 'diamond') return { ...r, ring: 'ring-diamond', nameCls: 'vip-name-diamond' };
+        return { ...r, ring: '', nameCls: 'text-slate-900' };
+      }
+      return { id: 'bronze', name: 'Thành viên', icon: '🧋', ring: '', nameCls: 'text-slate-900' };
+    }
+
+    function getAvatarHtmlCompact(uid, name, role, sizeCls = 'w-10 h-10') {
+      const rec = getUserRecordByUid(uid);
+      const img = rec && rec.avatar ? rec.avatar : '';
+      const initial = (name || (rec && rec.name) || 'K').trim().charAt(0).toUpperCase();
+      if (img) {
+        return `<img src="${escapeHtml(img)}" alt="${escapeHtml(initial)}" class="${sizeCls} rounded-full object-cover border border-white shadow-xs bg-white" />`;
+      }
+      const bg = (role === 'admin' || uid === 'admin_owner')
+        ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white'
+        : 'bg-gradient-to-br from-sky-400 to-indigo-500 text-white';
+      return `<div class="${sizeCls} rounded-full ${bg} flex items-center justify-center font-black text-sm shadow-xs border border-white">${(role === 'admin' || uid === 'admin_owner') ? '👑' : escapeHtml(initial)}</div>`;
+    }
+
+    async function saveUserSocialFields(rec) {
+      if (!rec) return false;
+      if (rec.id === 'admin_owner' || rec.role === 'admin') {
+        if (!state.settings) state.settings = {};
+        state.settings.adminCover = rec.cover || '';
+        state.settings.adminBio = rec.bio || '';
+        state.settings.adminFriends = rec.friends || [];
+        state.settings.adminFriendReqIn = rec.friendRequestsIn || [];
+        state.settings.adminFriendReqOut = rec.friendRequestsOut || [];
+        saveState();
+        if (typeof pushToGitHub === 'function') { try { await pushToGitHub(); } catch (e) {} }
+        return true;
+      }
+      const myUid = getMyChatUid();
+      if (currentUser && String(currentUser.id || currentUser.username) === String(rec.id || rec.username)) {
+        Object.assign(currentUser, {
+          cover: rec.cover || '',
+          bio: rec.bio || '',
+          friends: rec.friends || [],
+          friendRequestsIn: rec.friendRequestsIn || [],
+          friendRequestsOut: rec.friendRequestsOut || []
+        });
+        try { localStorage.setItem('sunnytea_user', JSON.stringify(currentUser)); } catch (e) {}
+      }
+      return await upsertUserToGitHub(rec, `Cap nhat ho so Zalo ${rec.name || rec.id || myUid}`);
+    }
+
+    function updateFriendRequestBadge() {
+      const me = getUserRecordByUid(getMyChatUid());
+      const cnt = (me && Array.isArray(me.friendRequestsIn)) ? me.friendRequestsIn.length : 0;
+      const b = document.getElementById('chatFriendReqBadge');
+      if (b) {
+        b.textContent = String(cnt);
+        b.classList.toggle('hidden', cnt <= 0);
+      }
+      const tabCnt = document.getElementById('zaloReqTabCount');
+      if (tabCnt) tabCnt.textContent = cnt > 0 ? `(${cnt})` : '';
+    }
+
+    function compressCoverImageToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Không đọc được ảnh'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Ảnh không hợp lệ'));
+          img.onload = () => {
+            const cw = 640, ch = 260;
+            const canvas = document.createElement('canvas');
+            canvas.width = cw; canvas.height = ch;
+            const ctx = canvas.getContext('2d');
+            const scale = Math.max(cw / img.width, ch / img.height);
+            const sw = cw / scale, sh = ch / scale;
+            ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, cw, ch);
+            resolve(canvas.toDataURL('image/jpeg', 0.78));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openZaloProfileModal(uid, fallbackName = '', fallbackRole = 'customer') {
+      if (!uid) return;
+      _zaloViewingUid = String(uid);
+      const modal = document.getElementById('zaloProfileModal');
+      if (!modal) return;
+      const rec = getUserRecordByUid(uid);
+      const displayName = (rec && (rec.name || rec.username)) || fallbackName || 'Thành viên SunnyTea';
+      const role = (rec && rec.role) || fallbackRole;
+      const rank = getLiveRankForUid(uid, role);
+      const myUid = getMyChatUid();
+      const isSelf = !!myUid && String(myUid) === String(uid);
+
+      // Cover photo
+      const coverWrap = document.getElementById('zaloProfileCoverWrap');
+      const coverImg = document.getElementById('zaloProfileCoverImg');
+      const coverSrc = rec && rec.cover ? rec.cover : '';
+      if (coverSrc) {
+        coverImg.src = coverSrc;
+        coverImg.classList.remove('hidden');
+      } else {
+        coverImg.classList.add('hidden');
+        coverWrap.className = 'relative h-36 sm:h-40 shrink-0 overflow-hidden ' + (
+          rank.id === 'admin' ? 'bg-gradient-to-br from-amber-500 via-orange-500 to-rose-600'
+          : rank.id === 'supervip' ? 'bg-gradient-to-br from-fuchsia-600 via-amber-500 to-sky-500'
+          : rank.id === 'diamond' ? 'bg-gradient-to-br from-cyan-500 via-sky-500 to-indigo-600'
+          : 'bg-gradient-to-br from-sky-500 via-indigo-500 to-rose-500'
+        );
+      }
+
+      // Avatar with VIP aura ring
+      const avSlot = document.getElementById('zaloProfileAvatarSlot');
+      const avImg = rec && rec.avatar ? rec.avatar : '';
+      const avInitial = displayName.trim().charAt(0).toUpperCase();
+      if (rank.ring) {
+        const badge = rank.id === 'admin' || rank.id === 'supervip' ? '👑' : '💎';
+        avSlot.innerHTML = `<div class="vip-avatar-frame ${rank.ring} w-20 h-20 shadow-lg ring-4 ring-white"><span class="absolute -top-2.5 left-1/2 -translate-x-1/2 text-base drop-shadow">${badge}</span><div class="vip-avatar-inner bg-white">${avImg ? `<img src="${escapeHtml(avImg)}" class="w-full h-full object-cover" />` : `<span class="text-2xl font-black text-slate-800">${rank.id === 'admin' ? '👑' : escapeHtml(avInitial)}</span>`}</div></div>`;
+      } else {
+        avSlot.innerHTML = avImg
+          ? `<img src="${escapeHtml(avImg)}" class="w-20 h-20 rounded-full object-cover ring-4 ring-white shadow-lg bg-white" />`
+          : `<div class="w-20 h-20 rounded-full ring-4 ring-white shadow-lg bg-gradient-to-br from-sky-400 to-indigo-500 text-white flex items-center justify-center text-3xl font-black">${escapeHtml(avInitial)}</div>`;
+      }
+
+      const nameEl = document.getElementById('zaloProfileName');
+      nameEl.textContent = displayName;
+      nameEl.className = `text-xl font-black leading-tight ${rank.nameCls}`;
+      document.getElementById('zaloProfileRoleBadge').textContent = `${rank.icon || '🧋'} ${rank.name || 'Thành viên'}`;
+      document.getElementById('zaloProfileMeta').textContent = isSelf ? 'Trang cá nhân của bạn' : (role === 'admin' ? 'Chủ quán SunnyTea' : 'Thành viên cộng đồng SunnyTea');
+
+      // Bio & edit controls
+      const bio = (rec && rec.bio) ? rec.bio : (isSelf ? 'Bấm "Sửa hồ sơ" để viết tiểu sử của bạn nhé!' : 'Chưa cập nhật tiểu sử.');
+      document.getElementById('zaloProfileBioText').textContent = bio;
+      document.getElementById('zaloProfileBioText').classList.remove('hidden');
+      document.getElementById('zaloProfileEditBox').classList.add('hidden');
+      document.getElementById('btnZaloEditProfileToggle').classList.toggle('hidden', !isSelf);
+      document.getElementById('btnZaloChangeCover').classList.toggle('hidden', !isSelf);
+      document.getElementById('btnZaloRemoveCover').classList.toggle('hidden', !(isSelf && coverSrc));
+
+      // Action Buttons: Friend status + 1-on-1 DM
+      const actWrap = document.getElementById('zaloProfileActions');
+      if (isSelf) {
+        actWrap.innerHTML = `<button type="button" id="btnZaloQuickOpenFriends" class="flex-1 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black transition active:scale-95">👥 Xem danh sách bạn bè</button>`;
+        document.getElementById('btnZaloQuickOpenFriends')?.addEventListener('click', () => {
+          modal.classList.add('hidden');
+          openZaloFriendsModal('friends');
+        });
+      } else if (!currentUser) {
+        actWrap.innerHTML = `<div class="w-full text-center text-xs font-bold text-slate-500 py-2">Đăng nhập để kết bạn & nhắn tin riêng 1-1 nhé!</div>`;
+      } else {
+        const me = getUserRecordByUid(myUid) || { friends: [], friendRequestsIn: [], friendRequestsOut: [] };
+        const myFriends = Array.isArray(me.friends) ? me.friends : [];
+        const myOut = Array.isArray(me.friendRequestsOut) ? me.friendRequestsOut : [];
+        const myIn = Array.isArray(me.friendRequestsIn) ? me.friendRequestsIn : [];
+        const isFriend = myFriends.includes(uid);
+        const sentReq = myOut.includes(uid);
+        const gotReq = myIn.includes(uid);
+
+        let friendBtn = '';
+        if (isFriend) {
+          friendBtn = `<button type="button" data-zalo-friend-act="unfriend" data-uid="${escapeHtml(uid)}" class="flex-1 py-2.5 rounded-2xl bg-emerald-50 hover:bg-rose-50 text-emerald-700 hover:text-rose-600 border border-emerald-200 text-xs font-extrabold transition">✓ Bạn bè</button>`;
+        } else if (gotReq) {
+          friendBtn = `<button type="button" data-zalo-friend-act="accept" data-uid="${escapeHtml(uid)}" class="flex-1 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition">✅ Chấp nhận kết bạn</button>`;
+        } else if (sentReq) {
+          friendBtn = `<button type="button" data-zalo-friend-act="cancel" data-uid="${escapeHtml(uid)}" class="flex-1 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold transition">⏳ Đã gửi (Hủy)</button>`;
+        } else {
+          friendBtn = `<button type="button" data-zalo-friend-act="add" data-uid="${escapeHtml(uid)}" class="flex-1 py-2.5 rounded-2xl bg-white hover:bg-sky-50 text-sky-700 border border-sky-300 text-xs font-extrabold transition">➕ Kết bạn</button>`;
+        }
+        const dmBtn = `<button type="button" data-zalo-open-dm="${escapeHtml(uid)}" data-dm-name="${escapeHtml(displayName)}" data-dm-role="${escapeHtml(role)}" class="flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs font-black shadow-sm transition active:scale-95">💬 Nhắn tin riêng</button>`;
+        actWrap.innerHTML = friendBtn + dmBtn;
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    async function handleZaloFriendAction(action, targetUid) {
+      const myUid = getMyChatUid();
+      if (!myUid || !targetUid || myUid === targetUid) return;
+      const me = getUserRecordByUid(myUid);
+      const other = getUserRecordByUid(targetUid);
+      if (!me) { showToast('Hãy đăng nhập để dùng tính năng kết bạn!', 'warning'); return; }
+      me.friends = Array.isArray(me.friends) ? me.friends : [];
+      me.friendRequestsIn = Array.isArray(me.friendRequestsIn) ? me.friendRequestsIn : [];
+      me.friendRequestsOut = Array.isArray(me.friendRequestsOut) ? me.friendRequestsOut : [];
+      if (other) {
+        other.friends = Array.isArray(other.friends) ? other.friends : [];
+        other.friendRequestsIn = Array.isArray(other.friendRequestsIn) ? other.friendRequestsIn : [];
+        other.friendRequestsOut = Array.isArray(other.friendRequestsOut) ? other.friendRequestsOut : [];
+      }
+
+      if (action === 'add') {
+        if (!me.friendRequestsOut.includes(targetUid)) me.friendRequestsOut.push(targetUid);
+        if (other && !other.friendRequestsIn.includes(myUid)) other.friendRequestsIn.push(myUid);
+        showToast('🤝 Đã gửi lời mời kết bạn!', 'success');
+      } else if (action === 'cancel') {
+        me.friendRequestsOut = me.friendRequestsOut.filter(x => x !== targetUid);
+        if (other) other.friendRequestsIn = other.friendRequestsIn.filter(x => x !== myUid);
+        showToast('Đã hủy lời mời kết bạn', 'info');
+      } else if (action === 'accept') {
+        me.friendRequestsIn = me.friendRequestsIn.filter(x => x !== targetUid);
+        if (!me.friends.includes(targetUid)) me.friends.push(targetUid);
+        if (other) {
+          other.friendRequestsOut = other.friendRequestsOut.filter(x => x !== myUid);
+          if (!other.friends.includes(myUid)) other.friends.push(myUid);
+        }
+        showToast('🎉 Hai bạn đã trở thành bạn bè! Có thể nhắn tin riêng ngay.', 'success');
+      } else if (action === 'decline') {
+        me.friendRequestsIn = me.friendRequestsIn.filter(x => x !== targetUid);
+        if (other) other.friendRequestsOut = other.friendRequestsOut.filter(x => x !== myUid);
+        showToast('Đã từ chối lời mời', 'info');
+      } else if (action === 'unfriend') {
+        if (!confirm('Hủy kết bạn với người này?')) return;
+        me.friends = me.friends.filter(x => x !== targetUid);
+        if (other) other.friends = other.friends.filter(x => x !== myUid);
+        showToast('Đã hủy kết bạn', 'info');
+      }
+
+      await saveUserSocialFields(me);
+      if (other) await saveUserSocialFields(other);
+      updateFriendRequestBadge();
+      if (_zaloViewingUid === targetUid && !document.getElementById('zaloProfileModal')?.classList.contains('hidden')) {
+        openZaloProfileModal(targetUid);
+      }
+      if (!document.getElementById('zaloFriendsModal')?.classList.contains('hidden')) {
+        renderZaloFriendsBody();
+      }
+    }
+
+    function openZaloFriendsModal(tab = 'friends') {
+      _zaloFriendsTab = tab;
+      const modal = document.getElementById('zaloFriendsModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      renderZaloFriendsBody();
+    }
+
+    function renderZaloFriendsBody() {
+      document.querySelectorAll('.zalo-ftab-btn').forEach(b => {
+        const active = b.dataset.zaloFtab === _zaloFriendsTab;
+        b.classList.toggle('bg-sky-600', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('bg-slate-100', !active);
+        b.classList.toggle('text-slate-600', !active);
+      });
+      const body = document.getElementById('zaloFriendsListBody');
+      if (!body) return;
+      const myUid = getMyChatUid();
+      if (!myUid) {
+        body.innerHTML = `<div class="py-10 text-center text-xs font-bold text-slate-400">Đăng nhập để xem danh sách bạn bè nhé!</div>`;
+        return;
+      }
+      const me = getUserRecordByUid(myUid) || { friends: [], friendRequestsIn: [] };
+      const friends = Array.isArray(me.friends) ? me.friends : [];
+      const reqIn = Array.isArray(me.friendRequestsIn) ? me.friendRequestsIn : [];
+      updateFriendRequestBadge();
+
+      if (_zaloFriendsTab === 'friends') {
+        if (!friends.length) {
+          body.innerHTML = `<div class="py-8 text-center text-xs font-bold text-slate-400 space-y-2"><div>Bạn chưa có bạn bè nào.</div><div class="text-[11px] font-medium">Chạm vào avatar bất kỳ ai trong Chat hoặc qua tab <b>Tìm bạn</b> để kết bạn nhé!</div></div>`;
+          return;
+        }
+        body.innerHTML = friends.map(uid => {
+          const rec = getUserRecordByUid(uid);
+          const name = (rec && (rec.name || rec.username)) || uid;
+          const role = (rec && rec.role) || 'customer';
+          return `<div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 border border-slate-100">
+            <button type="button" data-open-zalo-profile="${escapeHtml(uid)}" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+              ${getAvatarHtmlCompact(uid, name, role, 'w-10 h-10')}
+              <div class="min-w-0"><div class="text-xs font-black text-slate-900 truncate">${escapeHtml(name)}</div><div class="text-[10px] font-bold text-emerald-600">Bạn bè</div></div>
+            </button>
+            <button type="button" data-zalo-open-dm="${escapeHtml(uid)}" data-dm-name="${escapeHtml(name)}" data-dm-role="${escapeHtml(role)}" class="shrink-0 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-black">💬 Nhắn</button>
+          </div>`;
+        }).join('');
+      } else if (_zaloFriendsTab === 'requests') {
+        if (!reqIn.length) {
+          body.innerHTML = `<div class="py-10 text-center text-xs font-bold text-slate-400">Chưa có lời mời kết bạn nào.</div>`;
+          return;
+        }
+        body.innerHTML = reqIn.map(uid => {
+          const rec = getUserRecordByUid(uid);
+          const name = (rec && (rec.name || rec.username)) || uid;
+          const role = (rec && rec.role) || 'customer';
+          return `<div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-amber-50/70 border border-amber-200/70">
+            <button type="button" data-open-zalo-profile="${escapeHtml(uid)}" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+              ${getAvatarHtmlCompact(uid, name, role, 'w-10 h-10')}
+              <div class="min-w-0"><div class="text-xs font-black text-slate-900 truncate">${escapeHtml(name)}</div><div class="text-[10px] font-bold text-amber-700">Muốn kết bạn với bạn</div></div>
+            </button>
+            <div class="flex gap-1 shrink-0">
+              <button type="button" data-zalo-friend-act="accept" data-uid="${escapeHtml(uid)}" class="px-2.5 py-1 rounded-xl bg-emerald-600 text-white text-[10px] font-black">Đồng ý</button>
+              <button type="button" data-zalo-friend-act="decline" data-uid="${escapeHtml(uid)}" class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-slate-600 text-[10px] font-bold">Bỏ</button>
+            </div>
+          </div>`;
+        }).join('');
+      } else {
+        const list = [{ id: 'admin_owner', name: 'Chủ Tiệm (Admin)', role: 'admin' }, ...(state.users || [])]
+          .filter(u => {
+            const uid = String(u.id || u.username || '');
+            return uid && uid !== myUid;
+          }).slice(0, 40);
+        if (!list.length) {
+          body.innerHTML = `<div class="py-10 text-center text-xs font-bold text-slate-400">Chưa có thành viên khác.</div>`;
+          return;
+        }
+        body.innerHTML = list.map(u => {
+          const uid = String(u.id || u.username);
+          const name = u.name || u.username || uid;
+          const role = u.role || 'customer';
+          const isFr = friends.includes(uid);
+          return `<div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 border border-slate-100">
+            <button type="button" data-open-zalo-profile="${escapeHtml(uid)}" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+              ${getAvatarHtmlCompact(uid, name, role, 'w-10 h-10')}
+              <div class="min-w-0"><div class="text-xs font-black text-slate-900 truncate">${escapeHtml(name)}</div><div class="text-[10px] font-bold text-slate-500">${role === 'admin' ? 'Chủ quán' : 'Thành viên'}</div></div>
+            </button>
+            <div class="flex gap-1 shrink-0">
+              ${isFr ? `<button type="button" data-zalo-open-dm="${escapeHtml(uid)}" data-dm-name="${escapeHtml(name)}" data-dm-role="${escapeHtml(role)}" class="px-2.5 py-1.5 rounded-xl bg-sky-600 text-white text-[10px] font-black">💬 Nhắn</button>`
+                : `<button type="button" data-zalo-friend-act="add" data-uid="${escapeHtml(uid)}" class="px-2.5 py-1.5 rounded-xl bg-white border border-sky-300 text-sky-700 text-[10px] font-extrabold">+ Kết bạn</button>`}
+            </div>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    function getDmFileName(uidA, uidB) {
+      const clean = (s) => String(s || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const pair = [clean(uidA), clean(uidB)].sort();
+      return `dm_${pair[0]}_${pair[1]}.json`;
+    }
+
+    let _zaloDmReplyTo = null;
+    let _zaloDmEditingId = null;
+    let _zaloDmSearchQ = '';
+    let _zaloDmPinnedId = null;
+    let _zaloDmActiveMenuId = null;
+    let _zaloDmMediaRec = null;
+    let _zaloDmRecChunks = [];
+    let _zaloDmRecStream = null;
+    let _zaloDmRecStart = 0;
+    let _zaloDmRecTimerInt = null;
+
+    function compressDmImageToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Không đọc được ảnh'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Ảnh không hợp lệ'));
+          img.onload = () => {
+            const maxDim = 900;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const r = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * r); h = Math.round(h * r);
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL('image/jpeg', 0.78));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function dmDateGroupLabel(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      const now = new Date();
+      if (d.toDateString() === now.toDateString()) return 'Hôm nay';
+      const y = new Date(now); y.setDate(now.getDate() - 1);
+      if (d.toDateString() === y.toDateString()) return 'Hôm qua';
+      return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    function dmFormatText(raw) {
+      let esc = escapeHtml(raw || '');
+      if (_zaloDmSearchQ && _zaloDmSearchQ.length >= 2) {
+        const safeQ = escapeHtml(_zaloDmSearchQ).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        esc = esc.replace(new RegExp(`(${safeQ})`, 'gi'), '<mark class="chat-hl">$1</mark>');
+      }
+      return esc.replace(/(https?:\/\/[^\s<>"']+)/gi, (u) => {
+        const clean = u.replace(/[.,;!?)]+$/, '');
+        const tail = u.slice(clean.length);
+        return `<a href="${clean}" target="_blank" rel="noopener noreferrer" class="underline break-all font-semibold">${clean}</a>${tail}`;
+      });
+    }
+
+    async function loadZaloDmMessages() {
+      if (!_zaloDmTarget) return;
+      const myUid = getMyChatUid();
+      if (!myUid) return;
+      const cfg = loadGithubConfig();
+      const owner = cfg.owner || 'dztruong35-cyber';
+      const repo = cfg.repo || 'sunnytea';
+      const token = (cfg.token || sessionAdminToken || getBuiltInGithubToken()).trim();
+      if (!owner || !repo || !token) return;
+      try {
+        const branch = await resolveRepoBranch(owner, repo, cfg.branch || 'main', token);
+        const fn = getDmFileName(myUid, _zaloDmTarget.uid);
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/chat/${encodeURIComponent(fn)}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`;
+        const res = await fetch(apiUrl, { headers: getGhHeaders(token, false) });
+        if (res.status === 404) {
+          _zaloDmSha = null;
+          _zaloDmMessages = [];
+          _zaloDmPinnedId = null;
+          renderZaloDmMessages();
+          return;
+        }
+        if (!res.ok) return;
+        const j = await res.json();
+        _zaloDmSha = j.sha || null;
+        const parsed = JSON.parse(base64ToUtf8((j.content || '').replace(/\n/g, '')));
+        if (parsed && Array.isArray(parsed.messages)) {
+          _zaloDmMessages = parsed.messages;
+          _zaloDmPinnedId = parsed.pinnedId || null;
+          renderZaloDmMessages();
+        }
+      } catch (e) {}
+    }
+
+    async function saveZaloDmMessages() {
+      if (!_zaloDmTarget) return false;
+      const myUid = getMyChatUid();
+      const cfg = loadGithubConfig();
+      const owner = cfg.owner || 'dztruong35-cyber';
+      const repo = cfg.repo || 'sunnytea';
+      const token = (cfg.token || sessionAdminToken || getBuiltInGithubToken()).trim();
+      if (!owner || !repo || !token) return false;
+      const branch = await resolveRepoBranch(owner, repo, cfg.branch || 'main', token);
+      const fn = getDmFileName(myUid, _zaloDmTarget.uid);
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/chat/${encodeURIComponent(fn)}`;
+      const body = {
+        message: `Tin nhan rieng ${fn}`,
+        content: utf8ToBase64(JSON.stringify({ pinnedId: _zaloDmPinnedId, messages: _zaloDmMessages.slice(-150) }, null, 2)),
+        branch
+      };
+      if (_zaloDmSha) body.sha = _zaloDmSha;
+      const res = await fetch(apiUrl, { method: 'PUT', headers: getGhHeaders(token, true), body: JSON.stringify(body) });
+      if (res.ok) {
+        const j = await res.json();
+        _zaloDmSha = j.content ? j.content.sha : _zaloDmSha;
+        return true;
+      }
+      if (res.status === 409) {
+        await loadZaloDmMessages();
+      }
+      return false;
+    }
+
+    function updateZaloDmPinnedBar() {
+      const bar = document.getElementById('zaloDmPinnedBar');
+      const txt = document.getElementById('zaloDmPinnedText');
+      if (!bar || !txt) return;
+      const pm = _zaloDmPinnedId ? _zaloDmMessages.find(m => m.id === _zaloDmPinnedId && !m.recalled) : null;
+      if (!pm) { bar.classList.add('hidden'); return; }
+      bar.classList.remove('hidden');
+      txt.textContent = pm.text || (pm.mediaType === 'image' ? '📷 [Ảnh]' : pm.mediaType === 'voice' ? '🎙️ [Voice]' : 'Tin nhắn đã ghim');
+    }
+
+    function renderZaloDmMessages(forceBottom = false) {
+      const wrap = document.getElementById('zaloDmMessagesList');
+      if (!wrap) return;
+      const prevNearBottom = (wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight) < 140;
+      const myUid = getMyChatUid();
+      updateZaloDmPinnedBar();
+
+      const q = (_zaloDmSearchQ || '').trim().toLowerCase();
+      const list = q ? _zaloDmMessages.filter(m => !m.recalled && (m.text || '').toLowerCase().includes(q)) : _zaloDmMessages;
+
+      if (!list.length) {
+        wrap.innerHTML = `<div class="py-12 text-center text-xs font-bold text-slate-400">${q ? 'Không tìm thấy tin nhắn khớp từ khóa.' : 'Chưa có tin nhắn riêng nào.<br/>Gửi lời chào đầu tiên ngay nhé! 👋'}</div>`;
+        return;
+      }
+
+      let lastDay = '';
+      const out = [];
+      list.forEach(m => {
+        const dayLbl = dmDateGroupLabel(m.createdAt);
+        if (dayLbl && dayLbl !== lastDay) {
+          lastDay = dayLbl;
+          out.push(`<div class="flex justify-center my-1.5"><span class="px-2.5 py-0.5 rounded-full bg-slate-200/80 text-slate-600 text-[10px] font-bold">${escapeHtml(dayLbl)}</span></div>`);
+        }
+        const mine = String(m.fromUid) === String(myUid);
+        const ts = m.createdAt ? new Date(m.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '';
+        const tick = mine ? (m._pending ? ' ⏳' : ' ✓✓') : '';
+
+        if (m.recalled) {
+          out.push(`<div class="flex ${mine ? 'justify-end' : 'justify-start'}"><div class="px-3 py-1.5 rounded-2xl bg-slate-100 border border-slate-200 text-slate-400 italic text-[11px]">Tin nhắn đã được thu hồi</div></div>`);
+          return;
+        }
+
+        const replyBox = (m.replyTo && m.replyTo.id)
+          ? `<div class="mb-1 px-2 py-1 rounded-lg border-l-2 ${mine ? 'bg-white/15 border-white/80 text-sky-50' : 'bg-slate-100 border-sky-500 text-slate-600'} text-[10px]">
+              <div class="font-black">${escapeHtml(m.replyTo.sender || '')}</div>
+              <div class="truncate">${escapeHtml(m.replyTo.text || '[Đính kèm]')}</div>
+            </div>` : '';
+
+        let bodyHtml = '';
+        if (m.mediaType === 'image' && m.mediaUrl) {
+          bodyHtml += `<img src="${escapeHtml(m.mediaUrl)}" alt="ảnh" data-dm-zoom="1" class="rounded-xl max-w-[215px] max-h-[260px] object-cover cursor-pointer border border-black/5" />`;
+        } else if (m.mediaType === 'voice' && m.mediaUrl) {
+          bodyHtml += `<audio controls preload="metadata" src="${escapeHtml(m.mediaUrl)}" class="w-[210px] h-9 rounded-full"></audio>`;
+        }
+        if (m.text) {
+          bodyHtml += `<div class="${m.mediaUrl ? 'mt-1.5' : ''} whitespace-pre-wrap break-words">${dmFormatText(m.text)}</div>`;
+        }
+
+        const reacts = m.reactions && typeof m.reactions === 'object' ? Object.entries(m.reactions).filter(([, arr]) => Array.isArray(arr) && arr.length) : [];
+        const reactHtml = reacts.length
+          ? `<div class="flex flex-wrap gap-1 mt-0.5 ${mine ? 'justify-end' : 'justify-start'}">${reacts.map(([em, arr]) => `<button type="button" data-dm-react="${escapeHtml(em)}" data-dm-id="${escapeHtml(m.id)}" class="px-1.5 py-0.5 rounded-full bg-white border border-slate-200 shadow-xs text-[10px] font-bold">${em} ${arr.length}</button>`).join('')}</div>` : '';
+
+        const showMenu = _zaloDmActiveMenuId === m.id;
+        const menuHtml = showMenu
+          ? `<div class="flex flex-wrap items-center gap-1 mt-1 ${mine ? 'justify-end' : 'justify-start'}">
+              ${['❤️','👍','😂','😮','😢'].map(em => `<button type="button" data-dm-react="${em}" data-dm-id="${escapeHtml(m.id)}" class="w-6 h-6 rounded-full bg-white border border-slate-200 text-xs shadow-xs">${em}</button>`).join('')}
+              <button type="button" data-dm-act="reply" data-dm-id="${escapeHtml(m.id)}" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-700">↩️ Trả lời</button>
+              ${m.text ? `<button type="button" data-dm-act="copy" data-dm-id="${escapeHtml(m.id)}" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-700">📋</button>` : ''}
+              <button type="button" data-dm-act="pin" data-dm-id="${escapeHtml(m.id)}" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-700">${_zaloDmPinnedId === m.id ? 'Bỏ ghim' : '📌 Ghim'}</button>
+              ${(mine && m.text) ? `<button type="button" data-dm-act="edit" data-dm-id="${escapeHtml(m.id)}" class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-700">✏️ Sửa</button>` : ''}
+              ${mine ? `<button type="button" data-dm-act="recall" data-dm-id="${escapeHtml(m.id)}" class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-bold text-amber-800">↩️ Thu hồi</button>` : ''}
+            </div>` : '';
+
+        out.push(`<div class="flex flex-col ${mine ? 'items-end' : 'items-start'}" data-dm-row="${escapeHtml(m.id)}">
+          <div data-dm-bubble="${escapeHtml(m.id)}" class="max-w-[82%] px-3 py-2 rounded-2xl text-[13px] leading-relaxed shadow-xs cursor-pointer ${mine ? 'bg-sky-600 text-white rounded-br-sm' : 'bg-white text-slate-800 border border-slate-200 rounded-bl-sm'}">
+            ${replyBox}
+            ${bodyHtml}
+            <div class="text-[9px] mt-1 ${mine ? 'text-sky-100 text-right' : 'text-slate-400'}">${m.edited ? '(đã sửa) ' : ''}${ts}${tick}</div>
+          </div>
+          ${reactHtml}
+          ${menuHtml}
+        </div>`);
+      });
+
+      wrap.innerHTML = out.join('');
+      if (forceBottom || prevNearBottom) wrap.scrollTop = wrap.scrollHeight;
+    }
+
+    async function sendZaloDmPayload(payload) {
+      if (!_zaloDmTarget) return;
+      const myUid = getMyChatUid();
+      if (!myUid) return;
+      if (_zaloDmEditingId) {
+        const target = _zaloDmMessages.find(m => m.id === _zaloDmEditingId && String(m.fromUid) === String(myUid));
+        if (target) {
+          target.text = payload.text || '';
+          target.edited = true;
+        }
+        _zaloDmEditingId = null;
+        document.getElementById('zaloDmReplyBar')?.classList.add('hidden');
+        renderZaloDmMessages(false);
+        await saveZaloDmMessages();
+        showToast('✏️ Đã sửa tin nhắn!', 'success');
+        return;
+      }
+      const msg = {
+        id: 'dm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        fromUid: myUid,
+        toUid: _zaloDmTarget.uid,
+        text: payload.text || '',
+        mediaType: payload.mediaType || 'text',
+        mediaUrl: payload.mediaUrl || '',
+        replyTo: _zaloDmReplyTo ? { ..._zaloDmReplyTo } : null,
+        reactions: {},
+        createdAt: new Date().toISOString(),
+        _pending: true
+      };
+      _zaloDmReplyTo = null;
+      document.getElementById('zaloDmReplyBar')?.classList.add('hidden');
+      _zaloDmMessages.push(msg);
+      renderZaloDmMessages(true);
+      const ok = await saveZaloDmMessages();
+      delete msg._pending;
+      if (!ok) showToast('Gửi tin riêng chưa thành công, thử lại nhé!', 'warning');
+      renderZaloDmMessages(false);
+    }
+
+    function openZaloDmModal(uid, name, role = 'customer') {
+      if (!currentUser) { showToast('Đăng nhập để nhắn tin riêng 1-1 nhé!', 'warning'); return; }
+      _zaloDmTarget = { uid: String(uid), name: name || 'Thành viên', role };
+      _zaloDmReplyTo = null; _zaloDmEditingId = null; _zaloDmSearchQ = ''; _zaloDmActiveMenuId = null;
+      document.getElementById('zaloProfileModal')?.classList.add('hidden');
+      document.getElementById('zaloFriendsModal')?.classList.add('hidden');
+      document.getElementById('zaloDmSearchWrap')?.classList.add('hidden');
+      document.getElementById('zaloDmEmojiBar')?.classList.add('hidden');
+      document.getElementById('zaloDmReplyBar')?.classList.add('hidden');
+      document.getElementById('zaloDmHeaderAvatar').innerHTML = getAvatarHtmlCompact(uid, name, role, 'w-9 h-9');
+      const rank = getLiveRankForUid(uid, role);
+      const hn = document.getElementById('zaloDmHeaderName');
+      hn.textContent = name || 'Thành viên';
+      hn.className = `text-sm font-black leading-tight truncate ${rank.id === 'supervip' || rank.id === 'diamond' || rank.id === 'admin' ? 'text-amber-200' : 'text-white'}`;
+      document.getElementById('zaloDmModal')?.classList.remove('hidden');
+      _zaloDmMessages = [];
+      renderZaloDmMessages(true);
+      loadZaloDmMessages();
+      if (_zaloDmTimer) clearInterval(_zaloDmTimer);
+      _zaloDmTimer = setInterval(() => {
+        if (!document.getElementById('zaloDmModal')?.classList.contains('hidden')) loadZaloDmMessages();
+      }, 6000);
+    }
+
+    function initZaloSocialSystem() {
+      updateFriendRequestBadge();
+
+      // Global delegated clicks for opening profiles, friend actions, and DMs
+      document.body.addEventListener('click', (e) => {
+        const profBtn = e.target.closest('[data-open-zalo-profile]');
+        if (profBtn) {
+          const uid = profBtn.dataset.openZaloProfile;
+          if (uid) openZaloProfileModal(uid, profBtn.dataset.zaloName || '', profBtn.dataset.zaloRole || 'customer');
+          return;
+        }
+        const fAct = e.target.closest('[data-zalo-friend-act]');
+        if (fAct) {
+          handleZaloFriendAction(fAct.dataset.zaloFriendAct, fAct.dataset.uid);
+          return;
+        }
+        const dmBtn = e.target.closest('[data-zalo-open-dm]');
+        if (dmBtn) {
+          openZaloDmModal(dmBtn.dataset.zaloOpenDm, dmBtn.dataset.dmName || '', dmBtn.dataset.dmRole || 'customer');
+        }
+      });
+
+      // Close profile modal
+      const profModal = document.getElementById('zaloProfileModal');
+      document.getElementById('btnCloseZaloProfile')?.addEventListener('click', () => profModal?.classList.add('hidden'));
+      profModal?.addEventListener('click', (e) => { if (e.target === profModal) profModal.classList.add('hidden'); });
+
+      // Edit Bio & Cover on own profile
+      document.getElementById('btnZaloEditProfileToggle')?.addEventListener('click', () => {
+        const rec = getUserRecordByUid(_zaloViewingUid);
+        document.getElementById('zaloProfileBioInput').value = (rec && rec.bio) || '';
+        document.getElementById('zaloProfileBioText').classList.add('hidden');
+        document.getElementById('zaloProfileEditBox').classList.remove('hidden');
+      });
+      document.getElementById('btnZaloCancelEdit')?.addEventListener('click', () => {
+        document.getElementById('zaloProfileBioText').classList.remove('hidden');
+        document.getElementById('zaloProfileEditBox').classList.add('hidden');
+      });
+      document.getElementById('btnZaloSaveProfile')?.addEventListener('click', async () => {
+        const rec = getUserRecordByUid(_zaloViewingUid);
+        if (!rec) return;
+        rec.bio = (document.getElementById('zaloProfileBioInput').value || '').trim().slice(0, 140);
+        await saveUserSocialFields(rec);
+        openZaloProfileModal(_zaloViewingUid);
+        showToast('✅ Đã lưu tiểu sử!', 'success');
+      });
+      document.getElementById('btnZaloChangeCover')?.addEventListener('click', () => document.getElementById('zaloCoverFileInput')?.click());
+      document.getElementById('zaloCoverFileInput')?.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const dataUrl = await compressCoverImageToDataUrl(file);
+          const rec = getUserRecordByUid(_zaloViewingUid);
+          if (!rec) return;
+          rec.cover = dataUrl;
+          await saveUserSocialFields(rec);
+          openZaloProfileModal(_zaloViewingUid);
+          showToast('🖼️ Đã đổi ảnh bìa trang cá nhân!', 'success');
+        } catch (err) {
+          showToast('Không thể xử lý ảnh bìa.', 'error');
+        }
+        e.target.value = '';
+      });
+      document.getElementById('btnZaloRemoveCover')?.addEventListener('click', async () => {
+        const rec = getUserRecordByUid(_zaloViewingUid);
+        if (!rec) return;
+        rec.cover = '';
+        await saveUserSocialFields(rec);
+        openZaloProfileModal(_zaloViewingUid);
+        showToast('Đã gỡ ảnh bìa', 'info');
+      });
+
+      // Friends Modal open / close / tabs
+      const fModal = document.getElementById('zaloFriendsModal');
+      document.getElementById('btnChatFriendsModal')?.addEventListener('click', () => openZaloFriendsModal('friends'));
+      document.getElementById('btnChatFriendsQuick')?.addEventListener('click', () => openZaloFriendsModal('friends'));
+      document.getElementById('btnCloseZaloFriends')?.addEventListener('click', () => fModal?.classList.add('hidden'));
+      fModal?.addEventListener('click', (e) => { if (e.target === fModal) fModal.classList.add('hidden'); });
+      document.querySelectorAll('.zalo-ftab-btn').forEach(b => b.addEventListener('click', () => {
+        _zaloFriendsTab = b.dataset.zaloFtab;
+        renderZaloFriendsBody();
+      }));
+
+      // 1-on-1 DM Pro event wiring
+      const dmModal = document.getElementById('zaloDmModal');
+      const stopDmRec = () => {
+        if (_zaloDmRecTimerInt) { clearInterval(_zaloDmRecTimerInt); _zaloDmRecTimerInt = null; }
+        if (_zaloDmRecStream) { _zaloDmRecStream.getTracks().forEach(t => t.stop()); _zaloDmRecStream = null; }
+        _zaloDmMediaRec = null;
+        document.getElementById('zaloDmRecBar')?.classList.add('hidden');
+      };
+      document.getElementById('btnCloseZaloDm')?.addEventListener('click', () => {
+        stopDmRec();
+        dmModal?.classList.add('hidden');
+        if (_zaloDmTimer) { clearInterval(_zaloDmTimer); _zaloDmTimer = null; }
+      });
+      document.getElementById('btnZaloDmOpenProfile')?.addEventListener('click', () => {
+        if (_zaloDmTarget) openZaloProfileModal(_zaloDmTarget.uid, _zaloDmTarget.name, _zaloDmTarget.role);
+      });
+      document.getElementById('btnZaloDmRefresh')?.addEventListener('click', () => loadZaloDmMessages());
+      document.getElementById('btnZaloDmSearchToggle')?.addEventListener('click', () => {
+        const w = document.getElementById('zaloDmSearchWrap');
+        w?.classList.toggle('hidden');
+        if (w && !w.classList.contains('hidden')) document.getElementById('zaloDmSearchInput')?.focus();
+      });
+      document.getElementById('btnZaloDmSearchClose')?.addEventListener('click', () => {
+        _zaloDmSearchQ = '';
+        const inp = document.getElementById('zaloDmSearchInput'); if (inp) inp.value = '';
+        document.getElementById('zaloDmSearchWrap')?.classList.add('hidden');
+        renderZaloDmMessages(false);
+      });
+      document.getElementById('zaloDmSearchInput')?.addEventListener('input', (e) => {
+        _zaloDmSearchQ = (e.target.value || '').trim();
+        renderZaloDmMessages(false);
+      });
+      document.getElementById('btnZaloDmClearAll')?.addEventListener('click', async () => {
+        if (!_zaloDmTarget || !_zaloDmMessages.length) return;
+        if (!confirm('Xóa toàn bộ lịch sử trò chuyện riêng với người này?')) return;
+        _zaloDmMessages = []; _zaloDmPinnedId = null;
+        renderZaloDmMessages(true);
+        await saveZaloDmMessages();
+        showToast('🗑️ Đã xóa lịch sử chat riêng', 'info');
+      });
+      document.getElementById('btnZaloDmUnpin')?.addEventListener('click', async () => {
+        _zaloDmPinnedId = null;
+        updateZaloDmPinnedBar();
+        await saveZaloDmMessages();
+      });
+      document.getElementById('btnZaloDmCancelReply')?.addEventListener('click', () => {
+        _zaloDmReplyTo = null; _zaloDmEditingId = null;
+        document.getElementById('zaloDmReplyBar')?.classList.add('hidden');
+      });
+      document.getElementById('btnZaloDmEmoji')?.addEventListener('click', () => {
+        document.getElementById('zaloDmEmojiBar')?.classList.toggle('hidden');
+      });
+      document.getElementById('zaloDmEmojiBar')?.addEventListener('click', (e) => {
+        const em = e.target.closest('[data-dm-emoji]');
+        if (em) {
+          const inp = document.getElementById('zaloDmInput');
+          if (inp) { inp.value += em.dataset.dmEmoji; inp.focus(); }
+          return;
+        }
+        const st = e.target.closest('[data-dm-sticker]');
+        if (st) {
+          document.getElementById('zaloDmEmojiBar')?.classList.add('hidden');
+          sendZaloDmPayload({ text: st.dataset.dmSticker, mediaType: 'text' });
+        }
+      });
+      document.getElementById('btnZaloDmPickImg')?.addEventListener('click', () => document.getElementById('zaloDmImgInput')?.click());
+      document.getElementById('zaloDmImgInput')?.addEventListener('change', async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        try {
+          const url = await compressDmImageToDataUrl(f);
+          await sendZaloDmPayload({ mediaType: 'image', mediaUrl: url, text: '' });
+        } catch (err) {
+          showToast('Không thể nén ảnh này.', 'error');
+        }
+        e.target.value = '';
+      });
+      // Voice recording inside DM (native MediaRecorder)
+      document.getElementById('btnZaloDmVoice')?.addEventListener('click', async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+          showToast('Trình duyệt chưa hỗ trợ ghi âm trực tiếp.', 'warning'); return;
+        }
+        try {
+          _zaloDmRecStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const mime = MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+          _zaloDmMediaRec = mime ? new MediaRecorder(_zaloDmRecStream, { mimeType: mime }) : new MediaRecorder(_zaloDmRecStream);
+          _zaloDmRecChunks = [];
+          _zaloDmMediaRec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) _zaloDmRecChunks.push(ev.data); };
+          _zaloDmMediaRec.start();
+          _zaloDmRecStart = Date.now();
+          document.getElementById('zaloDmRecTimer').textContent = '0:00';
+          document.getElementById('zaloDmRecBar')?.classList.remove('hidden');
+          _zaloDmRecTimerInt = setInterval(() => {
+            const sec = Math.floor((Date.now() - _zaloDmRecStart) / 1000);
+            document.getElementById('zaloDmRecTimer').textContent = `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+          }, 300);
+        } catch (err) {
+          showToast('Không truy cập được micro. Hãy cấp quyền micro nhé!', 'warning');
+        }
+      });
+      document.getElementById('btnZaloDmRecCancel')?.addEventListener('click', () => stopDmRec());
+      document.getElementById('btnZaloDmRecSend')?.addEventListener('click', () => {
+        if (!_zaloDmMediaRec) return;
+        const rec = _zaloDmMediaRec;
+        rec.onstop = () => {
+          const blob = new Blob(_zaloDmRecChunks, { type: rec.mimeType || 'audio/mp4' });
+          stopDmRec();
+          if (blob.size < 200) { showToast('Bản ghi quá ngắn!', 'warning'); return; }
+          const fr = new FileReader();
+          fr.onload = () => sendZaloDmPayload({ mediaType: 'voice', mediaUrl: fr.result, text: '' });
+          fr.readAsDataURL(blob);
+        };
+        try { rec.stop(); } catch (e) { stopDmRec(); }
+      });
+      // Delegated clicks inside DM messages stream (zoom image, toggle menu, react, reply, copy, pin, edit, recall)
+      const dmList = document.getElementById('zaloDmMessagesList');
+      if (dmList) {
+        let lastDmTap = 0, lastDmId = '';
+        dmList.addEventListener('click', async (e) => {
+          const zoom = e.target.closest('[data-dm-zoom]');
+          if (zoom && zoom.src) {
+            const lb = document.getElementById('chatMediaLightbox');
+            const lbi = document.getElementById('chatLightboxImg');
+            if (lb && lbi) { lbi.src = zoom.src; lb.classList.remove('hidden'); }
+            return;
+          }
+          const rb = e.target.closest('[data-dm-react]');
+          if (rb) {
+            const msg = _zaloDmMessages.find(x => x.id === rb.dataset.dmId);
+            if (!msg) return;
+            const em = rb.dataset.dmReact;
+            const meId = getMyChatUid();
+            msg.reactions = msg.reactions || {};
+            const arr = Array.isArray(msg.reactions[em]) ? msg.reactions[em] : [];
+            msg.reactions[em] = arr.includes(meId) ? arr.filter(x => x !== meId) : [...arr, meId];
+            _zaloDmActiveMenuId = null;
+            renderZaloDmMessages(false);
+            await saveZaloDmMessages();
+            return;
+          }
+          const act = e.target.closest('[data-dm-act]');
+          if (act) {
+            const msg = _zaloDmMessages.find(x => x.id === act.dataset.dmId);
+            if (!msg) return;
+            const kind = act.dataset.dmAct;
+            _zaloDmActiveMenuId = null;
+            if (kind === 'reply') {
+              _zaloDmEditingId = null;
+              _zaloDmReplyTo = { id: msg.id, sender: String(msg.fromUid) === String(getMyChatUid()) ? 'Bạn' : (_zaloDmTarget?.name || 'Bạn bè'), text: msg.text || (msg.mediaType === 'image' ? '📷 Ảnh' : '🎙️ Voice') };
+              document.getElementById('zaloDmReplyTitle').textContent = `↩️ Trả lời ${_zaloDmReplyTo.sender}`;
+              document.getElementById('zaloDmReplyText').textContent = _zaloDmReplyTo.text;
+              document.getElementById('zaloDmReplyBar')?.classList.remove('hidden');
+              document.getElementById('zaloDmInput')?.focus();
+            } else if (kind === 'copy') {
+              safeCopyText(msg.text || '');
+              showToast('📋 Đã sao chép tin nhắn!', 'success');
+            } else if (kind === 'pin') {
+              _zaloDmPinnedId = (_zaloDmPinnedId === msg.id) ? null : msg.id;
+              renderZaloDmMessages(false);
+              await saveZaloDmMessages();
+              showToast(_zaloDmPinnedId ? '📌 Đã ghim tin nhắn!' : 'Đã bỏ ghim', 'info');
+            } else if (kind === 'edit') {
+              _zaloDmReplyTo = null;
+              _zaloDmEditingId = msg.id;
+              document.getElementById('zaloDmReplyTitle').textContent = '✏️ Đang sửa tin nhắn';
+              document.getElementById('zaloDmReplyText').textContent = msg.text || '';
+              document.getElementById('zaloDmReplyBar')?.classList.remove('hidden');
+              const inp = document.getElementById('zaloDmInput');
+              if (inp) { inp.value = msg.text || ''; inp.focus(); }
+            } else if (kind === 'recall') {
+              if (!confirm('Thu hồi tin nhắn này?')) return;
+              msg.recalled = true; msg.text = ''; msg.mediaUrl = ''; msg.mediaType = 'text';
+              renderZaloDmMessages(false);
+              await saveZaloDmMessages();
+              showToast('↩️ Đã thu hồi tin nhắn', 'info');
+            }
+            return;
+          }
+          const bub = e.target.closest('[data-dm-bubble]');
+          if (bub) {
+            const id = bub.dataset.dmBubble;
+            const now = Date.now();
+            if (lastDmId === id && (now - lastDmTap) < 300) {
+              // Double-tap ❤️
+              const msg = _zaloDmMessages.find(x => x.id === id);
+              if (msg) {
+                const meId = getMyChatUid();
+                msg.reactions = msg.reactions || {};
+                const arr = Array.isArray(msg.reactions['❤️']) ? msg.reactions['❤️'] : [];
+                if (!arr.includes(meId)) arr.push(meId);
+                msg.reactions['❤️'] = arr;
+                _zaloDmActiveMenuId = null;
+                renderZaloDmMessages(false);
+                saveZaloDmMessages();
+              }
+              lastDmTap = 0; lastDmId = '';
+              return;
+            }
+            lastDmTap = now; lastDmId = id;
+            _zaloDmActiveMenuId = (_zaloDmActiveMenuId === id) ? null : id;
+            renderZaloDmMessages(false);
+          }
+        });
+      }
+      document.getElementById('zaloDmForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('zaloDmInput');
+        const txt = (inp?.value || '').trim();
+        if (!txt || !_zaloDmTarget) return;
+        inp.value = '';
+        document.getElementById('zaloDmEmojiBar')?.classList.add('hidden');
+        await sendZaloDmPayload({ text: txt, mediaType: 'text' });
+      });
+    }
+
     function updateAdminTodayKpiBar() {
       const ordEl = document.getElementById('adminOrdKpiTodayOrders');
       const revEl = document.getElementById('adminOrdKpiTodayRevenue');
@@ -13233,6 +14345,7 @@ ${window.location.origin}${window.location.pathname}`;
         });
       }
 
+      try { initZaloSocialSystem(); } catch (e) { console.warn('zalo init err', e); }
       // Initialize Admin Today KPI bar
       try { updateAdminTodayKpiBar(); } catch (e) {}
 
