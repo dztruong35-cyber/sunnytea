@@ -26,6 +26,19 @@
       "reactions": {},
       "createdAt": "2027-01-01T11:26:45.813Z",
       "_pending": true
+    },
+    {
+      "id": "dm_1798803019459_nrp3",
+      "fromUid": "u_1795367904988",
+      "toUid": "admin_owner",
+      "text": "Hi anh",
+      "mediaType": "text",
+      "mediaUrl": "",
+      "voiceDuration": 0,
+      "replyTo": null,
+      "reactions": {},
+      "createdAt": "2027-01-01T11:30:19.459Z",
+      "_pending": true
     }
   ]
 }
