@@ -679,28 +679,59 @@
       width: 100%;
       touch-action: manipulation;
     }
-    /* When iPhone keyboard is actively open inside Chat, hide site header so messages + composer fit flush above keyboard */
+    /* Hide marquee strip in mobile chat & hide site header + admin bar when keyboard is open */
     body.chat-mode-active.chat-kb-open header,
+    body.chat-mode-active.chat-kb-open #adminSupremeBar,
     body.chat-mode-active.chat-kb-open .announcement-marquee-wrap,
     body.chat-mode-active.chat-kb-open #shopClosedBanner {
       display: none !important;
     }
-    /* Native-app edge-to-edge chat sheet on mobile */
+    /* Native-app pure Flexbox column chat shell on mobile (ZERO overlap with header!) */
     @media (max-width: 767px) {
-      body.chat-mode-active #viewChat {
+      body.chat-mode-active {
         position: fixed !important;
         left: 0 !important;
         right: 0 !important;
         top: var(--chat-vv-top, 0px) !important;
+        bottom: auto !important;
         height: 100vh;
         height: var(--chat-vv-h, 100dvh) !important;
-        max-width: 100% !important;
         width: 100% !important;
-        padding: var(--chat-header-pad, 0px) 0 0 0 !important;
-        margin: 0 !important;
-        z-index: 35 !important;
         display: flex !important;
         flex-direction: column !important;
+        overflow: hidden !important;
+      }
+      body.chat-mode-active > header,
+      body.chat-mode-active > #adminSupremeBar {
+        position: relative !important;
+        top: auto !important;
+        flex: 0 0 auto !important;
+        width: 100% !important;
+      }
+      body.chat-mode-active > .announcement-marquee-wrap {
+        display: none !important;
+      }
+      body.chat-mode-active > main {
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      body.chat-mode-active #viewChat {
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+        position: static !important;
+        height: auto !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
         background: #f8fafc;
       }
       body.chat-mode-active #viewChat.hidden {
@@ -1048,7 +1079,7 @@
 
   <!-- MAIN CONTENT WRAPPER -->
   <!-- TOP ANNOUNCEMENT MARQUEE -->
-  <div class="bg-gradient-to-r from-orange-600 via-rose-500 to-amber-500 text-white text-xs font-bold py-1.5 overflow-hidden select-none">
+  <div class="announcement-marquee-wrap bg-gradient-to-r from-orange-600 via-rose-500 to-amber-500 text-white text-xs font-bold py-1.5 overflow-hidden select-none">
     <div class="marquee-track">
       <div id="marqueeText1" data-editable="content.marqueeText" class="px-8 whitespace-nowrap">🧋 Trân châu đường đen nấu mới mỗi giờ &nbsp;•&nbsp; 🥗 Bánh tráng trộn full topping siêu cuốn &nbsp;•&nbsp; 🛵 Giao nhanh nóng hổi tận tay &nbsp;•&nbsp; 💎 Tích điểm thành viên nhận ưu đãi VIP!</div>
       <div id="marqueeText2" class="px-8 whitespace-nowrap" aria-hidden="true">🧋 Trân châu đường đen nấu mới mỗi giờ &nbsp;•&nbsp; 🥗 Bánh tráng trộn full topping siêu cuốn &nbsp;•&nbsp; 🛵 Giao nhanh nóng hổi tận tay &nbsp;•&nbsp; 💎 Tích điểm thành viên nhận ưu đãi VIP!</div>
