@@ -1,0 +1,18 @@
+{
+  "pinnedId": null,
+  "messages": [
+    {
+      "id": "dm_1798801468695_x2hg",
+      "fromUid": "admin_owner",
+      "toUid": "u_1795367904988",
+      "text": "Hi em",
+      "mediaType": "text",
+      "mediaUrl": "",
+      "voiceDuration": 0,
+      "replyTo": null,
+      "reactions": {},
+      "createdAt": "2027-01-01T11:04:28.695Z",
+      "_pending": true
+    }
+  ]
+}
