@@ -1476,6 +1476,15 @@
           <button type="button" id="btnChatCreatePoll" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-200 transition">+ Bình chọn</button>
         </div>
 
+        <!-- Impossible-to-miss Incoming Friend Request Banner -->
+        <div id="chatFriendReqAlertBanner" class="hidden shrink-0 px-3.5 py-2 bg-gradient-to-r from-emerald-50 to-sky-50 border-b border-emerald-200 flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 min-w-0 font-bold text-emerald-900">
+            <span>🤝</span>
+            <span id="chatFriendReqAlertText" class="truncate">Bạn có lời mời kết bạn đang chờ!</span>
+          </div>
+          <button id="btnChatOpenFriendReqs" type="button" class="shrink-0 px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black shadow-xs transition active:scale-95">Xem & Đồng ý</button>
+        </div>
+
         <!-- Live Shop Announcement Banner (Owner-editable, synced via settings.chatNotice) -->
         <div id="chatShopNoticeBanner" class="hidden shrink-0 px-3.5 py-2 bg-gradient-to-r from-orange-50 via-amber-50 to-rose-50 border-b border-orange-200 flex items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2 min-w-0">
@@ -10651,6 +10660,8 @@
     }
 
     function openCommunityChatView() {
+      if (typeof syncUsersFromGitHub === 'function') { try { syncUsersFromGitHub().then(() => { if (typeof updateFriendRequestBadge === 'function') updateFriendRequestBadge(); }); } catch (e) {} }
+      if (typeof loadZaloInboxThreads === 'function') { try { loadZaloInboxThreads(); } catch (e) {} }
       chatUnreadCount = 0;
       updateChatUnreadBadges();
       syncChatComposerAuthUI();
@@ -12871,6 +12882,12 @@ Hành động này không thể hoàn tác.`)) return;
           : 'absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-sky-600 text-white text-[9px] font-black flex items-center justify-center leading-none border border-white';
         hb.classList.toggle('hidden', showTotal <= 0);
       }
+      const reqBanner = document.getElementById('chatFriendReqAlertBanner');
+      const reqBannerTxt = document.getElementById('chatFriendReqAlertText');
+      if (reqBanner && reqBannerTxt) {
+        reqBanner.classList.toggle('hidden', reqCnt <= 0);
+        if (reqCnt > 0) reqBannerTxt.textContent = `Có ${reqCnt} lời mời kết bạn đang chờ duyệt!`;
+      }
       const tabCnt = document.getElementById('zaloReqTabCount');
       if (tabCnt) tabCnt.textContent = cnt > 0 ? `(${cnt})` : '';
     }
@@ -13110,8 +13127,17 @@ Hành động này không thể hoàn tác.`)) return;
             threads.push({ fileName: f.name, otherUid, last, count: msgs.length });
           } catch (e) {}
         }
-        threads.sort((a, b) => new Date(b.last.createdAt || 0) - new Date(a.last.createdAt || 0));
-        _zaloInboxThreads = threads;
+        const dedupMap = new Map();
+        threads.forEach(t => {
+          const k = normalizeZaloUid(t.otherUid);
+          const prev = dedupMap.get(k);
+          if (!prev || new Date(t.last.createdAt || 0) > new Date(prev.last.createdAt || 0)) {
+            dedupMap.set(k, { ...t, otherUid: k });
+          }
+        });
+        const uniqueThreads = [...dedupMap.values()];
+        uniqueThreads.sort((a, b) => new Date(b.last.createdAt || 0) - new Date(a.last.createdAt || 0));
+        _zaloInboxThreads = uniqueThreads;
         updateFriendRequestBadge();
         if (_zaloFriendsTab === 'inbox') renderZaloFriendsBody();
       } catch (e) {}
@@ -13319,25 +13345,59 @@ Hành động này không thể hoàn tác.`)) return;
       if (!owner || !repo || !token) return;
       try {
         const branch = await resolveRepoBranch(owner, repo, cfg.branch || 'main', token);
-        const fn = _zaloDmTarget.fileName || getDmFileName(myUid, _zaloDmTarget.uid);
-        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/chat/${encodeURIComponent(fn)}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`;
-        const res = await fetch(apiUrl, { headers: getGhHeaders(token, false) });
-        if (res.status === 404) {
-          _zaloDmSha = null;
-          _zaloDmMessages = [];
+        const canonicalFn = getDmFileName(myUid, _zaloDmTarget.uid);
+
+        // Build candidate list: canonical + any legacy alias DM file containing this customer & admin
+        const candidates = new Set([canonicalFn]);
+        if (_zaloDmTarget.fileName) candidates.add(_zaloDmTarget.fileName);
+        if (myUid === 'admin_owner' || _zaloDmTarget.uid === 'admin_owner') {
+          const otherId = (myUid === 'admin_owner' ? _zaloDmTarget.uid : myUid).replace(/[^a-zA-Z0-9_-]/g, '_');
+          const pairEmail = ['dztruong35_gmail_com', otherId].sort();
+          candidates.add(`dm_${pairEmail[0]}_${pairEmail[1]}.json`);
+          const pairOld = ['admin', otherId].sort();
+          candidates.add(`dm_${pairOld[0]}_${pairOld[1]}.json`);
+        }
+
+        const msgById = new Map();
+        let canonicalSha = null;
+        let foundPin = null;
+        let anyLoaded = false;
+
+        for (const fn of candidates) {
+          try {
+            const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/chat/${encodeURIComponent(fn)}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`;
+            const res = await fetch(apiUrl, { headers: getGhHeaders(token, false) });
+            if (!res.ok) continue;
+            const j = await res.json();
+            if (fn === canonicalFn) canonicalSha = j.sha || null;
+            const parsed = JSON.parse(base64ToUtf8((j.content || '').replace(/\n/g, '')));
+            if (parsed && Array.isArray(parsed.messages)) {
+              anyLoaded = true;
+              if (parsed.pinnedId && !foundPin) foundPin = parsed.pinnedId;
+              parsed.messages.forEach(m => {
+                if (!m || !m.id) return;
+                const clean = { ...m };
+                delete clean._pending; // CRITICAL: never let persisted _pending stick as ⏳!
+                clean.fromUid = normalizeZaloUid(clean.fromUid);
+                clean.toUid = normalizeZaloUid(clean.toUid);
+                msgById.set(clean.id, clean);
+              });
+            }
+          } catch (e) {}
+        }
+
+        _zaloDmSha = canonicalSha;
+        if (!anyLoaded) {
+          // Keep any local unsent pending messages instead of wiping them
+          _zaloDmMessages = _zaloDmMessages.filter(m => m && m._pending);
           _zaloDmPinnedId = null;
           renderZaloDmMessages();
           return;
         }
-        if (!res.ok) return;
-        const j = await res.json();
-        _zaloDmSha = j.sha || null;
-        const parsed = JSON.parse(base64ToUtf8((j.content || '').replace(/\n/g, '')));
-        if (parsed && Array.isArray(parsed.messages)) {
-          _zaloDmMessages = parsed.messages;
-          _zaloDmPinnedId = parsed.pinnedId || null;
-          renderZaloDmMessages();
-        }
+        const merged = [...msgById.values()].sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
+        _zaloDmMessages = merged;
+        _zaloDmPinnedId = foundPin || null;
+        renderZaloDmMessages();
       } catch (e) {}
     }
 
@@ -13350,11 +13410,21 @@ Hành động này không thể hoàn tác.`)) return;
       const token = (cfg.token || sessionAdminToken || getBuiltInGithubToken()).trim();
       if (!owner || !repo || !token) return false;
       const branch = await resolveRepoBranch(owner, repo, cfg.branch || 'main', token);
-      const fn = _zaloDmTarget.fileName || getDmFileName(myUid, _zaloDmTarget.uid);
+      const fn = getDmFileName(myUid, _zaloDmTarget.uid); // ALWAYS canonical normalized filename!
       const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/chat/${encodeURIComponent(fn)}`;
+
+      // Strip transient _pending before writing to GitHub JSON!
+      const cleanMsgs = _zaloDmMessages.slice(-150).map(m => {
+        const c = { ...m };
+        delete c._pending;
+        c.fromUid = normalizeZaloUid(c.fromUid);
+        c.toUid = normalizeZaloUid(c.toUid);
+        return c;
+      });
+
       const body = {
         message: `Tin nhan rieng ${fn}`,
-        content: utf8ToBase64(JSON.stringify({ pinnedId: _zaloDmPinnedId, messages: _zaloDmMessages.slice(-150) }, null, 2)),
+        content: utf8ToBase64(JSON.stringify({ pinnedId: _zaloDmPinnedId, messages: cleanMsgs }, null, 2)),
         branch
       };
       if (_zaloDmSha) body.sha = _zaloDmSha;
@@ -13365,13 +13435,14 @@ Hành động này không thể hoàn tác.`)) return;
         return true;
       }
       if (res.status === 409) {
-        const snapshot = [..._zaloDmMessages];
+        const snapshot = [...cleanMsgs];
         await loadZaloDmMessages();
-        const existingIds = new Set(_zaloDmMessages.map(m => m.id));
-        snapshot.forEach(m => { if (!existingIds.has(m.id)) _zaloDmMessages.push(m); });
+        const byId = new Map(_zaloDmMessages.map(m => [m.id, m]));
+        snapshot.forEach(m => { if (!byId.has(m.id)) byId.set(m.id, m); });
+        const mergedClean = [...byId.values()].sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0)).slice(-150);
         const retryBody = {
           message: `Tin nhan rieng ${fn} (retry)`,
-          content: utf8ToBase64(JSON.stringify({ pinnedId: _zaloDmPinnedId, messages: _zaloDmMessages.slice(-150) }, null, 2)),
+          content: utf8ToBase64(JSON.stringify({ pinnedId: _zaloDmPinnedId, messages: mergedClean }, null, 2)),
           branch
         };
         if (_zaloDmSha) retryBody.sha = _zaloDmSha;
@@ -13379,6 +13450,7 @@ Hành động này không thể hoàn tác.`)) return;
         if (r2.ok) {
           const j2 = await r2.json();
           _zaloDmSha = j2.content ? j2.content.sha : _zaloDmSha;
+          _zaloDmMessages = mergedClean;
           return true;
         }
       }
@@ -13639,6 +13711,7 @@ Hành động này không thể hoàn tác.`)) return;
       // Friends Modal open / close / tabs
       const fModal = document.getElementById('zaloFriendsModal');
       document.getElementById('btnChatHeaderInbox')?.addEventListener('click', () => openZaloFriendsModal('inbox'));
+      document.getElementById('btnChatOpenFriendReqs')?.addEventListener('click', () => openZaloFriendsModal('requests'));
       document.getElementById('btnChatFriendsModal')?.addEventListener('click', () => openZaloFriendsModal('inbox'));
       document.getElementById('btnChatFriendsQuick')?.addEventListener('click', () => openZaloFriendsModal('friends'));
       document.getElementById('btnCloseZaloFriends')?.addEventListener('click', () => fModal?.classList.add('hidden'));
