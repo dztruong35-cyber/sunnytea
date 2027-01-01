@@ -11,8 +11,7 @@
       "voiceDuration": 0,
       "replyTo": null,
       "reactions": {},
-      "createdAt": "2027-01-01T11:04:28.695Z",
-      "_pending": true
+      "createdAt": "2027-01-01T11:04:28.695Z"
     },
     {
       "id": "dm_1798802805813_qx14",
@@ -24,8 +23,7 @@
       "voiceDuration": 0,
       "replyTo": null,
       "reactions": {},
-      "createdAt": "2027-01-01T11:26:45.813Z",
-      "_pending": true
+      "createdAt": "2027-01-01T11:26:45.813Z"
     },
     {
       "id": "dm_1798803019459_nrp3",
@@ -37,8 +35,19 @@
       "voiceDuration": 0,
       "replyTo": null,
       "reactions": {},
-      "createdAt": "2027-01-01T11:30:19.459Z",
-      "_pending": true
+      "createdAt": "2027-01-01T11:30:19.459Z"
+    },
+    {
+      "id": "dm_1798803420694_dygk",
+      "fromUid": "admin_owner",
+      "toUid": "u_1795367904988",
+      "text": "Hi em trai",
+      "mediaType": "text",
+      "mediaUrl": "",
+      "voiceDuration": 0,
+      "replyTo": null,
+      "reactions": {},
+      "createdAt": "2027-01-01T11:37:00.694Z"
     }
   ]
 }
